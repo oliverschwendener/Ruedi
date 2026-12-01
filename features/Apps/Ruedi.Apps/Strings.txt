@@ -1,0 +1,10 @@
+# Strings of the apps feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+Source|Apps|Apps
+Action_Open|Open|Öffnen
+Action_RunAsAdministrator|Run as administrator|Als Administrator ausführen
+Action_ShowInExplorer|Show in File Explorer|Im Datei-Explorer anzeigen
+Action_ShowProperties|Properties|Eigenschaften
+Action_CopyName|Copy name|Namen kopieren
+Action_CopyPath|Copy path|Pfad kopieren
+Action_CopyAppId|Copy app ID|App-ID kopieren
+Description|Apps installed on this PC, as listed in Start under “All apps”|Auf diesem PC installierte Apps, wie sie im Startmenü unter „Alle Apps“ aufgeführt sind

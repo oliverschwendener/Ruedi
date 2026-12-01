@@ -1,0 +1,28 @@
+# Strings of the system commands feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+# Titles follow Windows (Start → Power, the user menu). Keywords: other words a command is found by, comma-separated.
+Source|System commands|Systembefehle
+Description|Lock, sleep, sign out, restart or shut down, switch between dark and light mode, empty the Recycle Bin|Sperren, Energie sparen, abmelden, neu starten oder herunterfahren, zwischen dunklem und hellem Modus wechseln, Papierkorb leeren
+Command_Lock|Lock|Sperren
+Command_Lock_Keywords|lock computer, lock screen, lock pc|Computer sperren, Bildschirm sperren, PC sperren, lock
+Command_Sleep|Sleep|Energie sparen
+Command_Sleep_Keywords|suspend, standby, sleep mode|Ruhezustand, Standby, Energiesparmodus, sleep, suspend
+Command_SignOut|Sign out|Abmelden
+Command_SignOut_Keywords|log out, log off, logout, logoff, sign off|ausloggen, abmelden, log out, log off, sign out
+Command_SignOut_Confirmation|Sign out?|Abmelden?
+Command_SignOut_ConfirmationDetails|Windows closes your apps and signs you out. Save your work first.|Windows schließt Ihre Apps und meldet Sie ab. Speichern Sie zuerst Ihre Arbeit.
+Command_Restart|Restart|Neu starten
+Command_Restart_Keywords|reboot, restart computer|Neustart, neu starten, reboot, restart
+Command_Restart_Confirmation|Restart?|Neu starten?
+Command_Restart_ConfirmationDetails|Windows closes your apps and restarts the computer. Save your work first.|Windows schließt Ihre Apps und startet den Computer neu. Speichern Sie zuerst Ihre Arbeit.
+Command_ShutDown|Shut down|Herunterfahren
+Command_ShutDown_Keywords|shutdown, power off, turn off, switch off|ausschalten, abschalten, shutdown, shut down, power off
+Command_ShutDown_Confirmation|Shut down?|Herunterfahren?
+Command_ShutDown_ConfirmationDetails|Windows closes your apps and turns off the computer. Save your work first.|Windows schließt Ihre Apps und schaltet den Computer aus. Speichern Sie zuerst Ihre Arbeit.
+Command_DarkMode|Switch to dark mode|Zum dunklen Modus wechseln
+Command_DarkMode_Keywords|dark mode, dark theme, night mode, theme|dunkler Modus, dunkles Design, Dunkelmodus, Design, dark mode
+Command_LightMode|Switch to light mode|Zum hellen Modus wechseln
+Command_LightMode_Keywords|light mode, light theme, day mode, theme|heller Modus, helles Design, Design, light mode
+Command_EmptyRecycleBin|Empty Recycle Bin|Papierkorb leeren
+Command_EmptyRecycleBin_Keywords|recycle bin, trash, delete files|Papierkorb, Müll, Dateien löschen, recycle bin, trash
+Command_EmptyRecycleBin_Confirmation|Empty the Recycle Bin?|Papierkorb leeren?
+Command_EmptyRecycleBin_ConfirmationDetails|The files in the Recycle Bin are deleted permanently.|Die Dateien im Papierkorb werden endgültig gelöscht.

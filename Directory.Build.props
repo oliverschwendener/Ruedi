@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    Shared build settings for every project in the repo. Goal: problems fail the build
+    (locally and in CI) instead of slipping into main.
+  -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!--
+      Every .NET analyzer rule; the few that don't fit this codebase are turned off in .editorconfig, each with its
+      reason. Code-style rules from .editorconfig are enforced too.
+    -->
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <Copyright>Copyright (C) 2026 Oliver Schwendener</Copyright>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

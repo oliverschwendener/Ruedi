@@ -1,0 +1,29 @@
+# Strings of the translator feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+# Language names come from Windows (each in its own language) and live in TargetLanguages.
+Source|Translator|Übersetzer
+Description|Translates what you type with DeepL, in a search of its own: choose “Translate with DeepL” in the launcher. Pick the target language next to the text (Ctrl+L), and the source language if DeepL shouldn't detect it (Ctrl+Shift+L). What you type there is sent to DeepL.|Übersetzt Ihre Eingabe mit DeepL, in einer eigenen Suche: Wählen Sie im Launcher „Mit DeepL übersetzen“. Die Zielsprache wählen Sie neben dem Text (Strg+L), die Ausgangssprache, falls DeepL sie nicht erkennen soll (Strg+Umschalt+L). Was Sie dort eingeben, wird an DeepL gesendet.
+Scope_Title|Translate with DeepL|Mit DeepL übersetzen
+Scope_Placeholder|Text to translate|Text zum Übersetzen
+Scope_Keywords|translate, translation, translator, deepl, language|übersetzen, Übersetzung, Übersetzer, Sprache, deepl, translate
+SourceLanguage|Source language|Ausgangssprache
+DetectLanguage|Detect language|Sprache erkennen
+TargetLanguage|Target language|Zielsprache
+Action_CopyTranslation|Copy translation|Übersetzung kopieren
+Action_CopyBoth|Copy original and translation|Original und Übersetzung kopieren
+Action_OpenInDeepL|Open in DeepL|In DeepL öffnen
+Setting_ApiKey|DeepL API key|DeepL-API-Schlüssel
+Setting_ApiKeyDescription|Your key for DeepL's API. The free plan translates 500,000 characters a month. Kept in Windows' Credential Manager, not in Ruedi's settings file.|Ihr Schlüssel für die DeepL-API. Der kostenlose Tarif übersetzt 500 000 Zeichen pro Monat. Wird in der Windows-Anmeldeinformationsverwaltung gespeichert, nicht in Ruedis Einstellungsdatei.
+Setting_ApiKeyLink|Get a free key at DeepL|Kostenlosen Schlüssel bei DeepL holen
+Setting_DefaultSource|Default source language|Standard-Ausgangssprache
+Setting_DefaultSourceDescription|The language the translator starts with for what you type. “Detect language” lets DeepL recognize it. You can still pick another one for each translation (Ctrl+Shift+L).|Die Sprache, mit der der Übersetzer Ihre Eingabe liest. Mit „Sprache erkennen“ erkennt DeepL sie selbst. Sie können für jede Übersetzung eine andere wählen (Strg+Umschalt+L).
+Setting_DefaultTarget|Default target language|Standard-Zielsprache
+Setting_DefaultTargetDescription|The language the translator starts translating into. “Windows language” follows your display language. You can still pick another one for each translation (Ctrl+L).|Die Sprache, in die der Übersetzer zuerst übersetzt. „Windows-Sprache“ folgt Ihrer Anzeigesprache. Sie können für jede Übersetzung eine andere wählen (Strg+L).
+WindowsLanguage|Windows language|Windows-Sprache
+Hint_MissingKey|Enter your DeepL API key to translate|DeepL-API-Schlüssel eingeben, um zu übersetzen
+Hint_MissingKey_Details|The free plan translates 500,000 characters a month|Der kostenlose Tarif übersetzt 500 000 Zeichen pro Monat
+Hint_InvalidKey|DeepL doesn't accept the API key|DeepL akzeptiert den API-Schlüssel nicht
+Hint_InvalidKey_Details|Check it in the settings|Prüfen Sie ihn in den Einstellungen
+Hint_QuotaExceeded|This month's DeepL characters are used up|Die DeepL-Zeichen für diesen Monat sind aufgebraucht
+Hint_QuotaExceeded_Details|You can translate on DeepL's website instead|Sie können stattdessen auf der DeepL-Website übersetzen
+Hint_Unavailable|DeepL can't be reached right now|DeepL ist gerade nicht erreichbar
+Hint_Unavailable_Details|Check your connection, or try DeepL's website|Prüfen Sie Ihre Verbindung, oder versuchen Sie es auf der DeepL-Website

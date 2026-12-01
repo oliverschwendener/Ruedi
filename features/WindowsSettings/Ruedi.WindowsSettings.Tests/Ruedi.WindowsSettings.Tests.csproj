@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\build\Tests.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\Ruedi.WindowsSettings.Core\Ruedi.WindowsSettings.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The provider's strings, to check that every page has a title and keywords in every language. -->
+  <ItemGroup>
+    <None Include="..\Ruedi.WindowsSettings\Strings.txt" Link="Strings.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

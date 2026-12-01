@@ -1,0 +1,12 @@
+# Strings of the bookmarks feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+Source|Bookmarks|Lesezeichen
+Action_OpenInBrowser|Open in browser|Im Browser öffnen
+Action_CopyUrl|Copy URL|URL kopieren
+Action_CopyTitle|Copy title|Titel kopieren
+Description|Bookmarks of your web browsers, from every profile|Lesezeichen Ihrer Webbrowser, aus allen Profilen
+Setting_Browsers|Browsers|Browser
+Setting_BrowsersDescription|Choose which browsers to read bookmarks from|Wählen Sie, aus welchen Browsern Lesezeichen gelesen werden
+Setting_Icons|Icons|Symbole
+Setting_IconsDescription|What a bookmark shows next to its title|Was neben dem Titel eines Lesezeichens angezeigt wird
+Setting_IconsBrowser|Browser icon|Symbol des Browsers
+Setting_IconsWebsite|Website icon (favicon)|Symbol der Website (Favicon)

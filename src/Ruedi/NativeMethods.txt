@@ -1,0 +1,54 @@
+// Global hotkey
+RegisterHotKey
+UnregisterHotKey
+WM_HOTKEY
+
+// Hidden message window
+RegisterClassEx
+CreateWindowEx
+DestroyWindow
+DefWindowProc
+RegisterWindowMessage
+GetModuleHandle
+WM_APP
+WM_CONTEXTMENU
+WM_COMMAND
+WM_NULL
+PostMessage
+
+// Tray icon
+Shell_NotifyIcon
+NOTIFYICONDATAW
+NOTIFY_ICON_DATA_FLAGS
+NOTIFY_ICON_INFOTIP_FLAGS
+NOTIFY_ICON_MESSAGE
+NIN_SELECT
+NOTIFYICON_VERSION_4
+LoadImage
+DestroyIcon
+GetSystemMetrics
+WM_SETTINGCHANGE
+
+// Tray menu
+CreatePopupMenu
+AppendMenu
+TrackPopupMenuEx
+DestroyMenu
+GetCursorPos
+
+// Foreground / window placement
+SetForegroundWindow
+GetDpiForWindow
+
+// Monitor DPI
+MonitorFromPoint
+GetDpiForMonitor
+GetForegroundWindow
+
+// Shortcut recorder (low-level keyboard hook)
+SetWindowsHookEx
+UnhookWindowsHookEx
+CallNextHookEx
+KBDLLHOOKSTRUCT
+WM_KEYDOWN
+WM_SYSKEYDOWN

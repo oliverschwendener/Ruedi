@@ -1,0 +1,68 @@
+name: Store package
+
+# Builds the Microsoft Store upload for a tag, on demand: Actions → "Store package" → Run workflow, enter the tag.
+# The tag (v1.2.0 or 1.2.0) becomes the package version 1.2.0.0; the bundle (x64, ARM64, x86, unsigned: Partner
+# Center signs it) is attached to the run as an artifact, ready to upload in Partner Center.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build, like v1.2.0 (becomes Store version 1.2.0.0; must be higher than the last submission)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-${{ inputs.tag }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Store package (${{ inputs.tag }})
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      # Before anything else: the tag only ever reaches scripts through the environment, never pasted into them.
+      - name: Check the tag
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ($env:TAG -notmatch '^v?\d+\.\d+\.\d+$') {
+            throw "Tag '$env:TAG' must look like v1.2.0 or 1.2.0."
+          }
+
+      - name: Check out the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Pinned to the version the package was built and checked with; bump it on purpose.
+      - name: Set up the winapp CLI
+        uses: microsoft/setup-WinAppCli@v0.3.0
+        with:
+          version: v0.8.0
+
+      - name: Build the Store upload
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: ./tools/New-StorePackage.ps1 -Version $env:TAG
+
+      - name: Upload the bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: ruedi-store-${{ inputs.tag }}
+          path: artifacts/store/*.msixbundle
+          if-no-files-found: error
+          # The bundle is already compressed.
+          compression-level: 0

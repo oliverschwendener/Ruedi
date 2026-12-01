@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\build\Tests.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\Ruedi.Colors.Core\Ruedi.Colors.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The provider's strings, to check that the source and its actions have texts in every language. -->
+  <ItemGroup>
+    <None Include="..\Ruedi.Colors\Strings.txt" Link="Strings.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="Ruedi.LauncherWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:Ruedi"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:Ruedi.ViewModels"
+    Title="Ruedi"
+    mc:Ignorable="d">
+    <Grid x:Name="Root" RowDefinitions="Auto,Auto,*,Auto">
+        <Grid.Resources>
+            <!-- Grouped view of the results; filled from code when favorites are among them. -->
+            <CollectionViewSource x:Key="ResultsSource" IsSourceGrouped="True" />
+            <Style x:Key="HintTextStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+        </Grid.Resources>
+
+        <!-- Solid fill used when the backdrop setting is "None". -->
+        <Border
+            x:Name="SolidBackground"
+            Grid.RowSpan="4"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Visibility="Collapsed" />
+
+        <!-- Search field. Around the text box it is a handle to drag the window by (LauncherWindow.DragHandle_*). -->
+        <Grid
+            x:Name="SearchHeader"
+            Grid.Row="0"
+            Padding="20,14,5,14"
+            Background="Transparent"
+            ColumnDefinitions="Auto,Auto,Auto,Auto,*"
+            ColumnSpacing="0">
+            <!-- Spacing as margins, not ColumnSpacing: a collapsed back button or scope name must leave no gap. -->
+            <!-- In a scope (files, …): back to the main search, like Esc. -->
+            <Button
+                x:Name="BackButton"
+                x:Uid="Launcher_BackButton"
+                Width="32"
+                Height="32"
+                Margin="-8,0,8,0"
+                Padding="0"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="Back"
+                Background="Transparent"
+                BorderThickness="0"
+                Click="BackButton_Click"
+                IsTabStop="False"
+                ToolTipService.ToolTip="Back (Esc)"
+                Visibility="{x:Bind ViewModel.BackButtonVisibility, Mode=OneWay}">
+                <FontIcon FontSize="14" Glyph="&#xE72B;" />
+            </Button>
+            <!-- Leading icon slot: magnifier, or a spinner while results load. -->
+            <Grid
+                Grid.Column="1"
+                Width="18"
+                Margin="0,0,12,0"
+                VerticalAlignment="Center"
+                Visibility="{x:Bind ViewModel.SearchIconSlotVisibility, Mode=OneWay}">
+                <FontIcon
+                    FontSize="18"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE721;"
+                    Visibility="{x:Bind ViewModel.SearchIconVisibility, Mode=OneWay}" />
+                <ProgressRing
+                    x:Uid="Launcher_Loading"
+                    Width="18"
+                    Height="18"
+                    AutomationProperties.Name="Loading"
+                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+            </Grid>
+            <!-- In a scope: where the search goes ("Files and folders"), like a token in front of the text. -->
+            <Border
+                Grid.Column="2"
+                Margin="0,0,12,0"
+                Padding="10,3,10,4"
+                VerticalAlignment="Center"
+                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Visibility="{x:Bind ViewModel.BackButtonVisibility, Mode=OneWay}">
+                <TextBlock
+                    AutomationProperties.AutomationId="ScopeTitle"
+                    FontSize="14"
+                    Text="{x:Bind ViewModel.ScopeTitle, Mode=OneWay}" />
+            </Border>
+            <!-- The scope's options, e.g. a translation's source and target language (Ctrl+Shift+L, Ctrl+L). Back to the text once picked. -->
+            <ItemsControl
+                x:Name="ScopeChoiceList"
+                Grid.Column="3"
+                Margin="0,0,12,0"
+                VerticalAlignment="Center"
+                IsTabStop="False"
+                ItemsSource="{x:Bind ViewModel.ScopeChoices}"
+                Visibility="{x:Bind ViewModel.ScopeChoiceVisibility, Mode=OneWay}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ScopeChoiceViewModel">
+                        <ComboBox
+                            MinWidth="140"
+                            AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                            AutomationProperties.Name="{x:Bind Title}"
+                            DropDownClosed="ScopeChoiceBox_DropDownClosed"
+                            IsTabStop="False"
+                            ItemsSource="{x:Bind Options}"
+                            SelectedIndex="{x:Bind Index, Mode=TwoWay}"
+                            ToolTipService.ToolTip="{x:Bind Title}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox
+                x:Name="SearchBox"
+                x:Uid="Launcher_SearchBox"
+                Grid.Column="4"
+                Padding="0,4,0,4"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="Search"
+                Background="Transparent"
+                BorderThickness="0"
+                FontSize="20"
+                IsSpellCheckEnabled="False"
+                IsTextPredictionEnabled="False"
+                PlaceholderText="{x:Bind ViewModel.SearchPlaceholder, Mode=OneWay}"
+                PreviewKeyDown="SearchBox_PreviewKeyDown"
+                Text="{x:Bind ViewModel.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                Visibility="{x:Bind ViewModel.ListVisibility, Mode=OneWay}">
+                <TextBox.Resources>
+                    <!-- Lightweight styling: a borderless, chrome-free input like Start's search. -->
+                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                </TextBox.Resources>
+            </TextBox>
+        </Grid>
+
+        <Rectangle
+            Grid.Row="1"
+            Height="1"
+            Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+        <!-- Results -->
+        <ListView
+            x:Name="ResultsList"
+            x:Uid="Launcher_Results"
+            Grid.Row="2"
+            Padding="0,6,0,6"
+            AutomationProperties.Name="Search results"
+            IsItemClickEnabled="True"
+            IsTabStop="False"
+            ItemClick="ResultsList_ItemClick"
+            RightTapped="ResultsList_RightTapped"
+            SelectedIndex="{x:Bind ViewModel.SelectedIndex, Mode=TwoWay}"
+            SelectionChanged="ResultsList_SelectionChanged"
+            SelectionMode="Single"
+            Visibility="{x:Bind ViewModel.ListVisibility, Mode=OneWay}">
+            <!--
+                No item animations: the list is rebuilt on every keystroke, and WinUI's default entrance/content
+                transitions would fade the whole list in each time (visible flicker while typing).
+            -->
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
+            <ListView.ItemContainerStyle>
+                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                    <Setter Property="IsTabStop" Value="False" />
+                    <!-- The row height comes from the item template (ResultLayout.RowHeight). -->
+                    <Setter Property="MinHeight" Value="0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <!-- Section headers: "Favorites", then one per source, always shown. -->
+            <ListView.Resources>
+                <!-- No divider line under section headers: the header text alone separates the sections. -->
+                <SolidColorBrush x:Key="ListViewHeaderItemDividerStroke" Color="Transparent" />
+            </ListView.Resources>
+            <ListView.GroupStyle>
+                <GroupStyle HidesIfEmpty="True">
+                    <GroupStyle.HeaderContainerStyle>
+                        <Style TargetType="ListViewHeaderItem">
+                            <Setter Property="MinHeight" Value="32" />
+                            <Setter Property="Padding" Value="16,8,16,2" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="IsTabStop" Value="False" />
+                        </Style>
+                    </GroupStyle.HeaderContainerStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate x:DataType="vm:ResultSection">
+                            <TextBlock
+                                AutomationProperties.HeadingLevel="Level2"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Title}" />
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </ListView.GroupStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ResultItem">
+                    <!-- Row and icon size: the "Search result size" setting (ResultLayout). -->
+                    <Grid
+                        Height="{x:Bind Layout.RowHeight, Mode=OneWay}"
+                        Padding="4,0"
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10">
+                        <Grid Width="{x:Bind Layout.IconSize, Mode=OneWay}" Height="{x:Bind Layout.IconSize, Mode=OneWay}">
+                            <FontIcon
+                                FontSize="{x:Bind Layout.PlaceholderSize, Mode=OneWay}"
+                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                Glyph="&#xECAA;"
+                                Visibility="{x:Bind PlaceholderVisibility, Mode=OneWay}" />
+                            <Image
+                                Width="{x:Bind Layout.IconSize, Mode=OneWay}"
+                                Height="{x:Bind Layout.IconSize, Mode=OneWay}"
+                                Source="{x:Bind Icon, Mode=OneWay}"
+                                Stretch="Uniform" />
+                        </Grid>
+                        <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <!--
+                                Runs, not two TextBlocks: one line that trims as a whole, the subtitle dimmed. The title
+                                comes first, so the highlights (what matched the query) count from its start.
+                            -->
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                local:Highlighting.Spans="{x:Bind TitleHighlights, Mode=OneWay}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap">
+                                <Run Text="{x:Bind Title}" /><Run Text="{x:Bind SubtitleSeparator}" /><Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Subtitle}" />
+                            </TextBlock>
+                            <!-- Found by a keyword, not its title: which one, so it's clear why the result is here. -->
+                            <Border
+                                Grid.Column="1"
+                                Padding="8,1,9,2"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Visibility="{x:Bind KeywordVisibility, Mode=OneWay}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <FontIcon
+                                        VerticalAlignment="Center"
+                                        FontSize="11"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE8EC;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        local:Highlighting.Spans="{x:Bind KeywordHighlights, Mode=OneWay}"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{x:Bind MatchedKeyword, Mode=OneWay}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Empty state -->
+        <StackPanel
+            Grid.Row="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8"
+            Visibility="{x:Bind ViewModel.EmptyStateVisibility, Mode=OneWay}">
+            <FontIcon
+                FontSize="32"
+                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                Glyph="&#xE721;" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="{x:Bind ViewModel.EmptyStateText, Mode=OneWay}" />
+        </StackPanel>
+
+        <!--
+            Text editor layout (ScopeLayout.TextEditor), in place of the result list: the input (Enter makes a new
+            line), a notice bar for a message from the source (with its action as a button), and the output, the first
+            result's title, labelled with its subtitle. Ctrl+Enter runs the result's main action, Esc goes back.
+        -->
+        <Grid
+            x:Name="EditorPanel"
+            Grid.Row="2"
+            Padding="20,14,20,14"
+            RowDefinitions="*,Auto,Auto,*"
+            RowSpacing="8"
+            Visibility="{x:Bind ViewModel.EditorVisibility, Mode=OneWay}">
+            <TextBox
+                x:Name="EditorInput"
+                AcceptsReturn="True"
+                AutomationProperties.AutomationId="EditorInput"
+                AutomationProperties.Name="{x:Bind ViewModel.SearchPlaceholder, Mode=OneWay}"
+                FontSize="16"
+                IsSpellCheckEnabled="False"
+                PlaceholderText="{x:Bind ViewModel.SearchPlaceholder, Mode=OneWay}"
+                PreviewKeyDown="Editor_PreviewKeyDown"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                Text="{x:Bind ViewModel.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                TextWrapping="Wrap" />
+            <InfoBar
+                Grid.Row="1"
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.NoticeIsOpen, Mode=OneWay}"
+                Message="{x:Bind ViewModel.NoticeMessage, Mode=OneWay}"
+                Severity="Informational"
+                Title="{x:Bind ViewModel.NoticeTitle, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button
+                        AutomationProperties.AutomationId="NoticeAction"
+                        Click="NoticeAction_Click"
+                        Content="{x:Bind ViewModel.NoticeActionTitle, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.NoticeActionVisibility, Mode=OneWay}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <TextBlock
+                Grid.Row="2"
+                AutomationProperties.AutomationId="OutputLabel"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.OutputLabel, Mode=OneWay}" />
+            <TextBox
+                x:Name="EditorOutput"
+                Grid.Row="3"
+                AcceptsReturn="True"
+                AutomationProperties.AutomationId="EditorOutput"
+                AutomationProperties.Name="{x:Bind ViewModel.OutputLabel, Mode=OneWay}"
+                FontSize="16"
+                IsReadOnly="True"
+                IsSpellCheckEnabled="False"
+                PreviewKeyDown="Editor_PreviewKeyDown"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                Text="{x:Bind ViewModel.OutputText, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </Grid>
+
+        <!--
+            Action panel (Ctrl+K): a flyout-like surface anchored bottom right, above the footer.
+            Fluent flyout materials: in-app acrylic, flyout stroke, overlay corner radius, elevation shadow.
+        -->
+        <Grid
+            x:Name="ActionPanel"
+            Grid.Row="2"
+            Width="440"
+            MaxHeight="340"
+            Margin="0,0,12,10"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource OverlayCornerRadius}"
+            RowDefinitions="Auto,*,Auto,Auto"
+            Translation="0,0,32"
+            Visibility="{x:Bind ViewModel.IsActionPanelOpen, Mode=OneWay}">
+            <Grid.Shadow>
+                <ThemeShadow x:Name="ActionPanelShadow" />
+            </Grid.Shadow>
+
+            <TextBlock
+                Margin="16,10,16,2"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.ActionPanelTitle, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis" />
+
+            <ListView
+                x:Name="ActionsList"
+                x:Uid="Launcher_ActionsList"
+                Grid.Row="1"
+                Padding="0,0,0,4"
+                AutomationProperties.Name="Actions"
+                IsItemClickEnabled="True"
+                IsTabStop="False"
+                ItemClick="ActionsList_ItemClick"
+                ItemsSource="{x:Bind ViewModel.Actions, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.SelectedActionIndex, Mode=TwoWay}"
+                SelectionChanged="ActionsList_SelectionChanged"
+                SelectionMode="Single">
+                <!-- Filtering rebuilds this list too; no item animations (see the results list). -->
+                <ListView.ItemContainerTransitions>
+                    <TransitionCollection />
+                </ListView.ItemContainerTransitions>
+                <ListView.ItemContainerStyle>
+                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                        <Setter Property="IsTabStop" Value="False" />
+                        <Setter Property="MinHeight" Value="36" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ActionItem">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <FontIcon
+                                FontSize="16"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Glyph="{x:Bind Glyph}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Text="{x:Bind Title}"
+                                TextTrimming="CharacterEllipsis" />
+                            <ItemsControl
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                IsTabStop="False"
+                                ItemTemplate="{StaticResource KeyCapTemplate}"
+                                ItemsSource="{x:Bind ShortcutParts}"
+                                Visibility="{x:Bind ShortcutVisibility}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="3" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock
+                x:Uid="Launcher_NoActions"
+                Grid.Row="1"
+                Margin="16,8,16,12"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="No matching actions"
+                Visibility="{x:Bind ViewModel.NoActionsVisibility, Mode=OneWay}" />
+
+            <Rectangle
+                Grid.Row="2"
+                Height="1"
+                Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+            <TextBox
+                x:Name="ActionSearchBox"
+                x:Uid="Launcher_ActionSearch"
+                Grid.Row="3"
+                Margin="8,4,8,4"
+                AutomationProperties.Name="Search actions"
+                Background="Transparent"
+                BorderThickness="0"
+                IsSpellCheckEnabled="False"
+                IsTextPredictionEnabled="False"
+                PlaceholderText="Search actions"
+                PreviewKeyDown="ActionSearchBox_PreviewKeyDown"
+                Text="{x:Bind ViewModel.ActionQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.Resources>
+                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                </TextBox.Resources>
+            </TextBox>
+        </Grid>
+
+        <!-- Footer with status and keyboard hints; also a handle to drag the window by. -->
+        <Grid
+            x:Name="Footer"
+            Grid.Row="3"
+            Padding="20,10,16,10"
+            Background="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <!-- Decorative: the status text next to them says what happened. -->
+                <FontIcon
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="12"
+                    Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                    Glyph="&#xE73E;"
+                    Visibility="{x:Bind ViewModel.StatusIconVisibility, Mode=OneWay}" />
+                <FontIcon
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="12"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Glyph="&#xEA39;"
+                    Visibility="{x:Bind ViewModel.StatusErrorIconVisibility, Mode=OneWay}" />
+                <TextBlock
+                    AutomationProperties.LiveSetting="Polite"
+                    Style="{StaticResource HintTextStyle}"
+                    Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel
+                Grid.Column="1"
+                Orientation="Horizontal"
+                Spacing="16">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind ViewModel.PrimaryActionTitle, Mode=OneWay}" />
+                    <Border Style="{StaticResource KeyCapBorderStyle}">
+                        <TextBlock Style="{StaticResource KeyCapTextStyle}" Text="{x:Bind ViewModel.PrimaryActionKey, Mode=OneWay}" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock x:Uid="Launcher_HintActions" Style="{StaticResource HintTextStyle}" Text="Actions" />
+                    <Border Style="{StaticResource KeyCapBorderStyle}">
+                        <TextBlock x:Uid="Launcher_KeyActions" Style="{StaticResource KeyCapTextStyle}" Text="Ctrl+K" />
+                    </Border>
+                </StackPanel>
+                <!-- In a scope with an option (a target language): its shortcut, in place of the settings hint. -->
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.ScopeChoiceVisibility, Mode=OneWay}">
+                    <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind ViewModel.MainChoiceTitle, Mode=OneWay}" />
+                    <Border Style="{StaticResource KeyCapBorderStyle}">
+                        <TextBlock Style="{StaticResource KeyCapTextStyle}" Text="{x:Bind ViewModel.ScopeChoiceShortcut}" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.SettingsHintVisibility, Mode=OneWay}">
+                    <TextBlock x:Uid="Launcher_HintSettings" Style="{StaticResource HintTextStyle}" Text="Settings" />
+                    <Border Style="{StaticResource KeyCapBorderStyle}">
+                        <TextBlock x:Uid="Launcher_KeySettings" Style="{StaticResource KeyCapTextStyle}" Text="Ctrl+," />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind ViewModel.EscapeHintText, Mode=OneWay}" />
+                    <Border Style="{StaticResource KeyCapBorderStyle}">
+                        <TextBlock Style="{StaticResource KeyCapTextStyle}" Text="Esc" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

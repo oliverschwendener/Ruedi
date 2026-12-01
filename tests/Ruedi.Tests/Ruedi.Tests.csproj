@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\build\Tests.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The app's strings, to check that every Ruedi command has a title and keywords in every language. -->
+  <ItemGroup>
+    <None Include="..\..\src\Ruedi\Strings.txt" Link="Strings.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

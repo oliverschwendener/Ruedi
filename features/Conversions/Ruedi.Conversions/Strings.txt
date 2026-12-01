@@ -1,0 +1,5 @@
+# Strings of the Conversions feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+Source|Unit conversion|Einheiten umrechnen
+Description|Converts units as you type, such as 100 km in mi or 72 °F in °C, and shows the answer as the top result|Rechnet Einheiten um, während Sie tippen, zum Beispiel 100 km in mi oder 72 °F in °C, und zeigt das Ergebnis als ersten Treffer
+Action_CopyValue|Copy result|Ergebnis kopieren
+Action_CopyConversion|Copy conversion|Umrechnung kopieren

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The web search feature's search provider. References only the core, the shared platform helpers and its own
+    pure logic, never another feature: features stay independent of each other.
+  -->
+  <Import Project="..\..\..\build\WindowsLibrary.props" />
+
+  <!--
+    The engines' icons: Assets\<engine id>.svg are the originals, Assets\<engine id>.png are rendered from them at
+    256 × 256 with a transparent background (Edge headless: an <img> of the SVG, object-fit: contain, screenshot with
+    default-background-color=00000000). Only the PNGs ship, embedded; Windows' image decoder doesn't read SVG.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\*.png" LogicalName="Ruedi.WebSearch.Assets.%(Filename).png" />
+    <None Include="Assets\*.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Ruedi.Platform\Ruedi.Platform.csproj" />
+    <ProjectReference Include="..\Ruedi.WebSearch.Core\Ruedi.WebSearch.Core.csproj" />
+  </ItemGroup>
+
+</Project>

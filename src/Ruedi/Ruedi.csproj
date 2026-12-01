@@ -1,0 +1,98 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <!-- Windows 11 only: the launcher relies on Windows 11 visuals (rounded corners, acrylic). -->
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <RootNamespace>Ruedi</RootNamespace>
+    <!-- UI language follows Windows' display language; unmatched languages fall back to English. -->
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
+    <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Custom Program.Main for single-instance redirection. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Generated from assets/appicon by assets/appicon/windows-assets.ps1. -->
+    <Content Include="Assets\*.png" />
+    <Content Include="Assets\*.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <!--
+    Defining the "Msix" ProjectCapability here allows the Single-project MSIX Packaging
+    Tools extension to be activated for this project even if the Windows App SDK Nuget
+    package has not yet been restored.
+  -->
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+
+  <!--
+    Microsoft.Windows.SDK.BuildTools.WinApp adds first-class support for
+    `dotnet run` / `winapp run` on packaged WinUI apps: it registers a debug identity
+    via the winapp CLI and launches the app with package identity (AUMID).
+  -->
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.371">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="NativeMethods.txt" />
+    <AdditionalFiles Include="NativeMethods.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\Ruedi.Platform\Ruedi.Platform.csproj" />
+    <!-- Features: the only place that knows them is App.xaml.cs, where they are registered. -->
+    <ProjectReference Include="..\..\features\Apps\Ruedi.Apps\Ruedi.Apps.csproj" />
+    <ProjectReference Include="..\..\features\Bookmarks\Ruedi.Bookmarks\Ruedi.Bookmarks.csproj" />
+    <ProjectReference Include="..\..\features\WindowsSettings\Ruedi.WindowsSettings\Ruedi.WindowsSettings.csproj" />
+    <ProjectReference Include="..\..\features\Calculator\Ruedi.Calculator\Ruedi.Calculator.csproj" />
+    <ProjectReference Include="..\..\features\Conversions\Ruedi.Conversions\Ruedi.Conversions.csproj" />
+    <ProjectReference Include="..\..\features\SystemCommands\Ruedi.SystemCommands\Ruedi.SystemCommands.csproj" />
+    <ProjectReference Include="..\..\features\Colors\Ruedi.Colors\Ruedi.Colors.csproj" />
+    <ProjectReference Include="..\..\features\Files\Ruedi.Files\Ruedi.Files.csproj" />
+    <ProjectReference Include="..\..\features\WebSearch\Ruedi.WebSearch\Ruedi.WebSearch.csproj" />
+    <ProjectReference Include="..\..\features\Translator\Ruedi.Translator\Ruedi.Translator.csproj" />
+  </ItemGroup>
+
+  <!--
+    Defining the "HasPackageAndPublishMenuAddedByProject" property here allows the Solution
+    Explorer "Package and Publish" context menu entry to be enabled for this project even if
+    the Windows App SDK Nuget package has not yet been restored.
+  -->
+  <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
+  </PropertyGroup>
+
+  <!-- Publish Properties -->
+  <PropertyGroup>
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
+    <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
+    <!-- Shell COM interop (IShellItem & co.) uses built-in COM marshalling, which trimming removes. -->
+    <PublishTrimmed>False</PublishTrimmed>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,16 @@
+// Shell icons (ShellIcons)
+SHCreateItemFromParsingName
+IShellItem
+IShellItemImageFactory
+SIIGBF
+GetDIBits
+GetDC
+ReleaseDC
+DeleteObject
+BITMAPINFO
+BITMAP
+GetObject
+
+// Letting a launched app take the foreground (Foreground)
+AllowSetForegroundWindow
+ASFW_ANY

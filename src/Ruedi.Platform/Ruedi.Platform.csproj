@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Windows helpers shared by the app and the features: shell icons, an STA thread, clipboard, feature strings. -->
+  <Import Project="..\..\build\WindowsLibrary.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ruedi.Core\Ruedi.Core.csproj" />
+  </ItemGroup>
+
+</Project>

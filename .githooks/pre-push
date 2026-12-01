@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs the same checks as CI before anything is pushed: formatting, the strict build (warnings are errors,
+# analyzers on) and the unit tests. Enable once per clone with:
+#   git config core.hooksPath .githooks
+# Skip in an emergency with `git push --no-verify`.
+set -e
+
+echo "pre-push: checking formatting..."
+dotnet format Ruedi.sln --verify-no-changes
+
+echo "pre-push: building..."
+dotnet build Ruedi.sln --configuration Debug --nologo --verbosity quiet
+
+echo "pre-push: testing..."
+dotnet test Ruedi.sln --configuration Debug --no-build --nologo --verbosity quiet

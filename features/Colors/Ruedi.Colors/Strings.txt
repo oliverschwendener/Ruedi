@@ -1,0 +1,5 @@
+# Strings of the Colors feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+# The notation names (HEX, RGB, HSL, HSV / HSB, CMYK) are the same in every language and live in ColorFormatter.
+Source|Colors|Farben
+Description|Converts a color you type, such as #ff8800 or rgb(255, 136, 0), into HEX, RGB, HSL, HSV and CMYK|Rechnet eine eingegebene Farbe, zum Beispiel #ff8800 oder rgb(255, 136, 0), in HEX, RGB, HSL, HSV und CMYK um
+Action_CopyValue|Copy value|Wert kopieren

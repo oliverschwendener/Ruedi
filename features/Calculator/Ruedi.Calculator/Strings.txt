@@ -1,0 +1,5 @@
+# Strings of the Calculator feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+Source|Calculator|Rechner
+Description|Calculates what you type, such as 12*7, and shows the answer as the top result|Rechnet aus, was Sie eingeben, zum Beispiel 12*7, und zeigt das Ergebnis als ersten Treffer
+Action_CopyAnswer|Copy result|Ergebnis kopieren
+Action_CopyCalculation|Copy calculation|Rechnung kopieren

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Calculator feature's pure logic: no Windows APIs, unit-tested in Ruedi.Calculator.Tests. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Expression evaluation (MIT). Calculation only lets plain arithmetic through to it. -->
+    <PackageReference Include="NCalcSync" Version="7.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+  </ItemGroup>
+
+</Project>

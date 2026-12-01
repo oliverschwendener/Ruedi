@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Ruedi (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Ruedi (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

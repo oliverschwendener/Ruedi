@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="Ruedi.ShortcutDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Uid="ShortcutDialog"
+    Title="Activation shortcut"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    PrimaryButtonText="Save"
+    SecondaryButtonText="Reset"
+    Style="{StaticResource DefaultContentDialogStyle}">
+
+    <StackPanel MinWidth="380" Spacing="16">
+        <TextBlock
+            x:Uid="ShortcutDialog_Instruction"
+            Text="Press the key combination you want to use to open Ruedi."
+            TextWrapping="Wrap" />
+
+        <!-- Live preview of the pressed keys -->
+        <Border
+            MinHeight="88"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource OverlayCornerRadius}">
+            <ItemsControl
+                x:Name="KeysPreview"
+                x:Uid="ShortcutDialog_Preview"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                AutomationProperties.LiveSetting="Assertive"
+                AutomationProperties.Name="Pressed keys"
+                IsTabStop="False"
+                ItemTemplate="{StaticResource AccentKeyCapTemplate}"
+                ItemsPanel="{StaticResource HorizontalKeyCapsPanel}" />
+        </Border>
+
+        <InfoBar
+            x:Name="ValidationBar"
+            IsClosable="False"
+            IsOpen="False" />
+
+        <TextBlock
+            x:Uid="ShortcutDialog_Hint"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="Use Ctrl, Alt or Win together with another key. Press Enter to save or Esc to cancel. Reset restores Alt+Space."
+            TextWrapping="Wrap" />
+    </StackPanel>
+</ContentDialog>

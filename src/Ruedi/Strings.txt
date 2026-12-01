@@ -1,0 +1,152 @@
+# Strings of the app (launcher, settings, tray): key|English|German. Run tools/Update-Strings.ps1 after editing.
+# $A = automation name, $T = tooltip (attached properties set through x:Uid).
+Search_Placeholder|Search|Suchen
+Launcher_SearchBox.$A|Search|Suchen
+Launcher_Loading.$A|Loading|Wird geladen
+Launcher_Results.$A|Search results|Suchergebnisse
+Hint_Open|Open|Öffnen
+Launcher_HintSettings.Text|Settings|Einstellungen
+Launcher_KeySettings.Text|Ctrl+,|Strg+,
+Hint_Close|Close|Schließen
+Hint_Back|Back|Zurück
+Launcher_BackButton.$A|Back|Zurück
+Launcher_BackButton.$T|Back (Esc)|Zurück (Esc)
+Launcher_HintActions.Text|Actions|Aktionen
+Launcher_KeyActions.Text|Ctrl+K|Strg+K
+Launcher_ActionsList.$A|Actions|Aktionen
+Launcher_ActionSearch.PlaceholderText|Search actions|Aktionen durchsuchen
+Launcher_ActionSearch.$A|Search actions|Aktionen durchsuchen
+Launcher_NoActions.Text|No matching actions|Keine passenden Aktionen
+Section_Favorites|Favorites|Favoriten
+Action_AddToFavorites|Add to favorites|Zu Favoriten hinzufügen
+Action_RemoveFromFavorites|Remove from favorites|Aus Favoriten entfernen
+Commands_Source|Ruedi|Ruedi
+Commands_Description|Ruedi's own commands, like opening its settings or quitting it|Befehle von Ruedi selbst, etwa die Einstellungen öffnen oder Ruedi beenden
+Command_OpenSettings|Open Ruedi settings|Ruedi-Einstellungen öffnen
+Command_OpenSettings_Keywords|settings, preferences, options, configure, setup|Einstellungen, Optionen, Konfiguration, konfigurieren, settings, preferences
+Command_ResetPosition|Reset launcher position|Launcher-Position zurücksetzen
+Command_ResetPosition_Keywords|reset window position, center, move window|Fensterposition zurücksetzen, zentrieren, Fenster verschieben
+Command_Quit|Quit Ruedi|Ruedi beenden
+Command_Quit_Keywords|exit, close, stop, shut down|beenden, schließen, stoppen, exit, quit
+Command_Quit_Confirmation|Quit Ruedi?|Ruedi beenden?
+Command_Quit_ConfirmationDetails|Ruedi closes, and its shortcut won't open the launcher until you start Ruedi again.|Ruedi wird geschlossen. Die Tastenkombination öffnet den Launcher erst wieder, wenn Sie Ruedi neu starten.
+Confirmation_Cancel|Cancel|Abbrechen
+Status_FavoriteAdded|Added to favorites|Zu Favoriten hinzugefügt
+Status_FavoriteRemoved|Removed from favorites|Aus Favoriten entfernt
+Item_FavoriteName|{0}, favorite|{0}, Favorit
+Status_Copied|Copied|Kopiert
+Action_Hide|Hide from results|Aus Ergebnissen ausblenden
+Action_EnterScope|Open|Öffnen
+Action_OpenSourceSettings|Open settings|Einstellungen öffnen
+Status_Hidden|Hidden · {0} to undo|{0}: wieder einblenden
+Status_Unhidden|Shown again|Wieder eingeblendet
+Settings_NavHidden.Content|Hidden results|Ausgeblendete Ergebnisse
+Settings_HiddenTitle.Text|Hidden results|Ausgeblendete Ergebnisse
+Settings_HiddenDescription.Text|Results you hid in the launcher (Ctrl+H). They don't show up in searches until you show them again here.|Ergebnisse, die Sie im Launcher ausgeblendet haben (Strg+H). Sie erscheinen in keiner Suche, bis Sie sie hier wieder einblenden.
+Settings_HiddenEmptyCard.Header|Nothing is hidden|Nichts ausgeblendet
+Settings_HiddenEmptyCard.Description|To hide a result, select it in the launcher and press Ctrl+H, or choose “Hide from results” in its actions (Ctrl+K).|Um ein Ergebnis auszublenden, wählen Sie es im Launcher aus und drücken Sie Strg+H, oder wählen Sie „Aus Ergebnissen ausblenden“ in seinen Aktionen (Strg+K).
+Settings_HiddenShowAgain.Content|Show again|Wieder einblenden
+Hidden_ShowAgainAutomationName|Show {0} again|{0} wieder einblenden
+Hidden_NotFound|{0} · no longer found|{0} · nicht mehr gefunden
+Status_ActionFailed|Couldn't complete that action|Die Aktion konnte nicht ausgeführt werden
+Settings_WindowTitle|Ruedi Settings|Ruedi-Einstellungen
+Settings_TitleBar.Title|Ruedi Settings|Ruedi-Einstellungen
+Settings_PageTitle.Text|General|Allgemein
+Settings_NavGeneral.Content|General|Allgemein
+Settings_NavSources.Content|Search sources|Suchquellen
+Settings_FeatureEnabledCard.Header|Show in search results|In Suchergebnissen anzeigen
+Settings_FeatureEnabledToggle.$A|Show in search results|In Suchergebnissen anzeigen
+Settings_SectionActivation.Text|Activation|Aktivierung
+Settings_ShortcutCard.Header|Activation shortcut|Tastenkombination zum Öffnen
+Settings_ShortcutCard.Description|Press this shortcut anywhere to open Ruedi|Drücken Sie diese Tastenkombination an beliebiger Stelle, um Ruedi zu öffnen
+Settings_ShortcutButton.$T|Change shortcut|Tastenkombination ändern
+Settings_StartupCard.Header|Start with Windows|Mit Windows starten
+Settings_StartupToggle.$A|Start with Windows|Mit Windows starten
+Settings_StartupDisabledInfo.Message|Ruedi was turned off in Startup apps. Turn it back on there.|Ruedi wurde unter „Autostart-Apps“ deaktiviert. Aktivieren Sie es dort wieder.
+Settings_OpenStartupApps.Content|Open Startup apps|Autostart-Apps öffnen
+Settings_SectionAppearance.Text|Appearance|Darstellung
+Settings_ThemeCard.Header|App theme|App-Design
+Settings_ThemeCard.Description|Select which app theme to display|Wählen Sie das App-Design aus
+Settings_ThemeCombo.$A|App theme|App-Design
+Settings_ThemeSystem.Content|Use system setting|Systemeinstellung verwenden
+Settings_ThemeLight.Content|Light|Hell
+Settings_ThemeDark.Content|Dark|Dunkel
+Settings_BackdropCard.Header|Window backdrop|Fensterhintergrund
+Settings_BackdropCard.Description|Choose the material behind Ruedi windows|Wählen Sie das Material hinter den Ruedi-Fenstern
+Settings_BackdropCombo.$A|Window backdrop|Fensterhintergrund
+Settings_BackdropMica.Content|Mica|Mica
+Settings_BackdropMicaAlt.Content|Mica Alt|Mica Alt
+Settings_BackdropAcrylic.Content|Acrylic|Acryl
+Settings_BackdropNone.Content|None|Keiner
+Settings_SectionAbout.Text|About|Info
+Settings_LauncherKeysCard.Header|Launcher keyboard shortcuts|Tastenkombinationen im Launcher
+Settings_LauncherKeysCard.Description|↑ ↓ select  ·  Enter open  ·  Ctrl+K actions  ·  Ctrl+D favorite  ·  Ctrl+H hide  ·  Esc close  ·  Ctrl+, settings|↑ ↓ auswählen  ·  Eingabe öffnen  ·  Strg+K Aktionen  ·  Strg+D Favorit  ·  Strg+H ausblenden  ·  Esc schließen  ·  Strg+, Einstellungen
+Settings_SettingsFileCard.Header|Settings file|Einstellungsdatei
+Settings_OpenFolder.Content|Open folder|Ordner öffnen
+ShortcutDialog.Title|Activation shortcut|Tastenkombination zum Öffnen
+ShortcutDialog.PrimaryButtonText|Save|Speichern
+ShortcutDialog.SecondaryButtonText|Reset|Zurücksetzen
+ShortcutDialog.CloseButtonText|Cancel|Abbrechen
+ShortcutDialog_Instruction.Text|Press the key combination you want to use to open Ruedi.|Drücken Sie die Tastenkombination, mit der Sie Ruedi öffnen möchten.
+ShortcutDialog_Preview.$A|Pressed keys|Gedrückte Tasten
+ShortcutDialog_Hint.Text|Use Ctrl, Alt or Win together with another key. Press Enter to save or Esc to cancel. Reset restores Alt+Space.|Verwenden Sie Strg, Alt oder Win zusammen mit einer weiteren Taste. Eingabe speichert, Esc bricht ab. „Zurücksetzen“ stellt Alt+Leertaste wieder her.
+ShortcutDialog_Invalid|Use Ctrl, Alt or Win together with another key.|Verwenden Sie Strg, Alt oder Win zusammen mit einer weiteren Taste.
+ShortcutDialog_InUse|{0} is already used by another app. Try a different combination.|{0} wird bereits von einer anderen App verwendet. Versuchen Sie eine andere Kombination.
+Status_Loading|Loading…|Wird geladen …
+Status_ItemCount|{0} items|{0} Einträge
+Status_OneItem|1 item|1 Eintrag
+Status_OneResult|1 result|1 Ergebnis
+Status_ResultCount|{0} results|{0} Ergebnisse
+Empty_NothingFound|Nothing found|Nichts gefunden
+Empty_NoMatch|No results for “{0}”|Keine Ergebnisse für „{0}“
+Empty_TypeToSearch|Type to search|Tippen Sie, um zu suchen
+Startup_Description|Open Ruedi in the background when you sign in|Ruedi beim Anmelden im Hintergrund öffnen
+Startup_DisabledByUser|Turned off in Windows Settings > Apps > Startup|Deaktiviert unter Windows-Einstellungen > Apps > Autostart
+Startup_Policy|Managed by your organization|Wird von Ihrer Organisation verwaltet
+Startup_Unavailable|Not available in this build|In diesem Build nicht verfügbar
+About_Version|Version {0}|Version {0}
+About_DevelopmentBuild|Development build|Entwicklungsbuild
+Shortcut_AutomationName|Change activation shortcut. Current shortcut: {0}|Tastenkombination ändern. Aktuelle Tastenkombination: {0}
+Shortcut_UnavailableMessage|{0} is used by another app, so Ruedi can't use it. Choose a different shortcut.|{0} wird von einer anderen App verwendet und kann von Ruedi nicht genutzt werden. Wählen Sie eine andere Tastenkombination.
+Tray_Open|Open Ruedi|Ruedi öffnen
+Tray_Settings|Settings|Einstellungen
+Tray_ResetPosition|Reset window position|Fensterposition zurücksetzen
+Tray_Quit|Quit Ruedi|Ruedi beenden
+Tray_TooltipWithShortcut|Ruedi ({0})|Ruedi ({0})
+Tray_TooltipNoShortcut|Ruedi (no shortcut)|Ruedi (keine Tastenkombination)
+Notification_ShortcutUnavailableTitle|Shortcut unavailable|Tastenkombination nicht verfügbar
+Notification_ShortcutUnavailableMessage|{0} is already used by another app (for example PowerToys Run). Choose a different shortcut in Ruedi settings.|{0} wird bereits von einer anderen App verwendet (z. B. PowerToys Run). Wählen Sie in den Ruedi-Einstellungen eine andere Tastenkombination.
+Key_Ctrl|Ctrl|Strg
+Key_Shift|Shift|Umschalt
+Key_Space|Space|Leertaste
+Key_Enter|Enter|Eingabe
+Key_Esc|Esc|Esc
+Key_Tab|Tab|Tab
+Key_Backspace|Backspace|Rücktaste
+Key_Insert|Insert|Einfg
+Key_Delete|Delete|Entf
+Key_Home|Home|Pos1
+Key_End|End|Ende
+Key_PageUp|Page Up|Bild auf
+Key_PageDown|Page Down|Bild ab
+Key_PrintScreen|Print Screen|Druck
+Key_Pause|Pause|Pause
+Key_Up|↑|↑
+Key_Down|↓|↓
+Key_Left|←|←
+Key_Right|→|→
+Settings_ResultSizeCard.Header|Search result size|Größe der Suchergebnisse
+Settings_ResultSizeCard.Description|How large the rows and icons in the result list are|Wie groß die Zeilen und Symbole in der Ergebnisliste sind
+Settings_ResultSizeCombo.$A|Search result size|Größe der Suchergebnisse
+Settings_ResultSizeSmall.Content|Small|Klein
+Settings_ResultSizeMedium.Content|Medium|Mittel
+Settings_ResultSizeLarge.Content|Large|Groß
+Settings_HighlightCard.Header|Highlight matches|Treffer hervorheben
+Settings_HighlightCard.Description|Mark the letters in each result that match what you typed. The keyword a result was found by shows either way.|Markiert in jedem Ergebnis die Buchstaben, die zu Ihrer Eingabe passen. Das Stichwort, über das ein Ergebnis gefunden wurde, wird immer angezeigt.
+Settings_HighlightToggle.$A|Highlight matches|Treffer hervorheben
+Settings_FuzzyCard.Header|Fuzzy matches|Ungenaue Treffer
+Settings_FuzzyCard.Description|How loosely a result may match what you typed. Strict finds typos and abbreviations like “vscode”, loose also letters spread across several words.|Wie ungenau ein Ergebnis zu Ihrer Eingabe passen darf. Streng findet Tippfehler und Abkürzungen wie „vscode“, locker auch Buchstaben, die über mehrere Wörter verteilt sind.
+Settings_FuzzyCombo.$A|Fuzzy matches|Ungenaue Treffer
+Settings_FuzzyOff.Content|Off|Aus
+Settings_FuzzyStrict.Content|Strict|Streng
+Settings_FuzzyLoose.Content|Loose|Locker

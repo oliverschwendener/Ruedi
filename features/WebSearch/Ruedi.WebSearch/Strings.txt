@@ -1,0 +1,11 @@
+# Strings of the web search feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+# Engine names (Google, DuckDuckGo, Brave Search) are names and live in SearchEngine.
+Source|Web search|Websuche
+Description|Searches the web with Google, DuckDuckGo or Brave Search, each in a search of its own with the engine's suggestions: choose “Search Google” and so on in the launcher|Sucht im Web mit Google, DuckDuckGo oder Brave Search, jeweils in einer eigenen Suche mit den Vorschlägen der Suchmaschine: Wählen Sie im Launcher zum Beispiel „Google durchsuchen“
+Scope_Title|Search {0}|{0} durchsuchen
+Scope_Keywords|web, internet, search engine, online, browser|Web, Internet, Websuche, Suchmaschine, online, Browser
+SearchWith|Search with {0}|Mit {0} suchen
+Action_Open|Search in browser|Im Browser suchen
+Action_CopyUrl|Copy search link|Suchlink kopieren
+Setting_Engines|Search engines|Suchmaschinen
+Setting_EnginesDescription|Each one you turn on gets its own entry in the launcher. Inside it, what you type is sent to that engine for suggestions.|Jede eingeschaltete Suchmaschine erhält einen eigenen Eintrag im Launcher. Darin wird, was Sie eingeben, für Vorschläge an diese Suchmaschine gesendet.

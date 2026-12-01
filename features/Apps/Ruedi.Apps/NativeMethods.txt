@@ -1,0 +1,12 @@
+// Enumerating shell:AppsFolder (ShellAppsFolder)
+SHCreateItemFromParsingName
+IShellItem
+IShellItem2
+IEnumShellItems
+BHID_EnumItems
+SIGDN
+PKEY_Link_TargetParsingPath
+
+// Properties dialog (AppActionRunner)
+SHObjectProperties
+SHOP_TYPE

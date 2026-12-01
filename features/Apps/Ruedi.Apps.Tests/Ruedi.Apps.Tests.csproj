@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\build\Tests.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\Ruedi.Apps.Core\Ruedi.Apps.Core.csproj" />
+  </ItemGroup>
+
+</Project>

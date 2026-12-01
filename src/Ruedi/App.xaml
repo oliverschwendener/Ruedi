@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="Ruedi.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Ruedi">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Keycap, e.g. [Ctrl] [Alt] [K]: used for shortcut hints and the shortcut picker. -->
+            <Style x:Key="KeyCapBorderStyle" TargetType="Border">
+                <Setter Property="MinWidth" Value="24" />
+                <Setter Property="Height" Value="22" />
+                <Setter Property="Padding" Value="6,0" />
+                <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+                <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="KeyCapTextStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <!-- Large accent keycap for the configured shortcut (settings). -->
+            <Style x:Key="AccentKeyCapBorderStyle" TargetType="Border">
+                <Setter Property="MinWidth" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AccentControlElevationBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="AccentKeyCapTextStyle" BasedOn="{StaticResource BodyStrongTextBlockStyle}" TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+            </Style>
+
+            <DataTemplate x:Key="AccentKeyCapTemplate">
+                <Border Style="{StaticResource AccentKeyCapBorderStyle}">
+                    <TextBlock Style="{StaticResource AccentKeyCapTextStyle}" Text="{Binding}" />
+                </Border>
+            </DataTemplate>
+
+            <DataTemplate x:Key="KeyCapTemplate">
+                <Border Style="{StaticResource KeyCapBorderStyle}">
+                    <TextBlock Style="{StaticResource KeyCapTextStyle}" Text="{Binding}" />
+                </Border>
+            </DataTemplate>
+
+            <ItemsPanelTemplate x:Key="HorizontalKeyCapsPanel">
+                <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

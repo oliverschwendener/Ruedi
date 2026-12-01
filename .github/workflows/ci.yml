@@ -1,0 +1,60 @@
+name: CI
+
+# Builds the whole solution (strict: warnings are errors, analyzers on) and runs the tests on every push
+# and pull request, so a broken build or a failing test can't land on main unnoticed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.configuration }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Restore with the build's configuration: Release enables ReadyToRun (PublishReadyToRun), whose compiler
+      # package is only restored when the configuration is known at restore time (otherwise NETSDK1094).
+      - name: Restore
+        run: dotnet restore Ruedi.sln -p:Configuration=${{ matrix.configuration }}
+
+      # Formatting doesn't depend on the configuration, so one leg of the matrix checks it.
+      - name: Check formatting
+        if: matrix.configuration == 'Debug'
+        run: dotnet format Ruedi.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Ruedi.sln --configuration ${{ matrix.configuration }} --no-restore
+
+      - name: Test
+        run: >
+          dotnet test Ruedi.sln --configuration ${{ matrix.configuration }} --no-build
+          --logger "trx;LogFileName=results.trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.configuration }}
+          path: TestResults

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Bookmarks feature's search provider. References only the core, the shared platform helpers and its own pure
+    logic, never another feature: features stay independent of each other.
+  -->
+  <Import Project="..\..\..\build\WindowsLibrary.props" />
+
+  <!-- Reads the browsers' Favicons databases (SQLite) with the SQLite built into Windows (winsqlite3.dll). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.0" />
+    <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="3.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Ruedi.Platform\Ruedi.Platform.csproj" />
+    <ProjectReference Include="..\Ruedi.Bookmarks.Core\Ruedi.Bookmarks.Core.csproj" />
+  </ItemGroup>
+
+</Project>

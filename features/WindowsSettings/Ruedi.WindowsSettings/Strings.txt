@@ -1,0 +1,170 @@
+# Strings of the Windows Settings feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
+# Page titles follow the Settings app. Keywords: other words a page is found by, comma-separated.
+Source|Windows Settings|Windows-Einstellungen
+Description|Pages of the Windows Settings app, found by name or by what they're about|Seiten der Windows-Einstellungen, gefunden über ihren Namen oder ihr Thema
+Action_Open|Open settings|Einstellungen öffnen
+Action_CopyLink|Copy settings link|Einstellungslink kopieren
+Category_None|Settings|Einstellungen
+Category_System|System|System
+Category_BluetoothDevices|Bluetooth & devices|Bluetooth und Geräte
+Category_Network|Network & internet|Netzwerk und Internet
+Category_Personalization|Personalization|Personalisierung
+Category_Apps|Apps|Apps
+Category_Accounts|Accounts|Konten
+Category_TimeLanguage|Time & language|Zeit und Sprache
+Category_Gaming|Gaming|Spielen
+Category_Accessibility|Accessibility|Barrierefreiheit
+Category_Privacy|Privacy & security|Datenschutz und Sicherheit
+Category_WindowsUpdate|Windows Update|Windows Update
+Page_display|Display|Bildschirm
+Keywords_display|monitor, screen, resolution, brightness, scale, refresh rate, hdr, orientation, multiple displays|Monitor, Auflösung, Helligkeit, Skalierung, Bildwiederholrate, HDR, Ausrichtung, mehrere Bildschirme, Display
+Page_nightlight|Night light|Nachtmodus
+Keywords_nightlight|blue light, warm colors, night mode|Blaulicht, Nachtlicht, warme Farben, night light
+Page_sound|Sound|Sound
+Keywords_sound|audio, volume, speakers, headphones, microphone, output, input|Audio, Ton, Lautstärke, Lautsprecher, Kopfhörer, Mikrofon, Ausgabe, Eingabe
+Page_notifications|Notifications|Benachrichtigungen
+Keywords_notifications|do not disturb, focus, alerts, banners|Nicht stören, Fokus, Hinweise, Banner
+Page_powersleep|Power & battery|Netzbetrieb und Akku
+Keywords_powersleep|power, battery, sleep, screen off, energy, power mode|Energie, Akku, Batterie, Strom, Energiesparen, Ruhezustand, Energiemodus
+Page_batterysaver|Battery saver|Energiesparmodus
+Keywords_batterysaver|battery, energy saver, power saving|Akku, Batterie, Stromsparen, Energiesparen
+Page_storagesense|Storage|Speicher
+Keywords_storagesense|disk, drive, free space, storage sense, cleanup, temporary files|Festplatte, Laufwerk, Speicherplatz, Speicheroptimierung, Bereinigung, temporäre Dateien
+Page_nearbysharing|Nearby sharing|Umgebungsfreigabe
+Keywords_nearbysharing|share, send files|teilen, freigeben, Dateien senden
+Page_multitasking|Multitasking|Multitasking
+Keywords_multitasking|snap windows, virtual desktops, alt tab|Fenster andocken, Snap, virtuelle Desktops, Alt+Tab
+Page_activation|Activation|Aktivierung
+Keywords_activation|product key, license, edition|Produktschlüssel, Lizenz, Edition
+Page_troubleshoot|Troubleshoot|Problembehandlung
+Keywords_troubleshoot|fix problems, troubleshooters|Probleme beheben, Fehlerbehebung, troubleshoot
+Page_recovery|Recovery|Wiederherstellung
+Keywords_recovery|reset this pc, advanced startup, go back|PC zurücksetzen, erweiterter Start, zurücksetzen, recovery
+Page_project|Projecting to this PC|Projizieren auf diesen PC
+Keywords_project|miracast, wireless display, cast|Miracast, drahtlose Anzeige, projizieren, cast
+Page_remotedesktop|Remote Desktop|Remotedesktop
+Keywords_remotedesktop|rdp, remote access|RDP, Fernzugriff, remote desktop
+Page_clipboard|Clipboard|Zwischenablage
+Keywords_clipboard|clipboard history, copy paste|Zwischenablageverlauf, kopieren, einfügen, clipboard
+Page_about|About|Info
+Keywords_about|system info, pc name, rename this pc, device specifications, windows version, processor, ram|Systeminfo, PC-Name, PC umbenennen, Gerätespezifikationen, Windows-Version, Prozessor, Arbeitsspeicher, about
+Page_bluetooth|Bluetooth & devices|Bluetooth und Geräte
+Keywords_bluetooth|bluetooth, pair, connect device|Bluetooth, koppeln, verbinden, Gerät hinzufügen
+Page_connecteddevices|Devices|Geräte
+Keywords_connecteddevices|add device, connected devices|Gerät hinzufügen, verbundene Geräte, devices
+Page_printers|Printers & scanners|Drucker und Scanner
+Keywords_printers|printer, scanner, print|Drucker, Scanner, drucken, printer
+Page_mousetouchpad|Mouse|Maus
+Keywords_mousetouchpad|mouse, scrolling, pointer speed, primary button|Maus, Scrollen, Zeigergeschwindigkeit, primäre Maustaste, mouse
+Page_devices_touchpad|Touchpad|Touchpad
+Keywords_devices_touchpad|trackpad, gestures, tap|Trackpad, Gesten, Tippen
+Page_pen|Pen & Windows Ink|Stift und Windows Ink
+Keywords_pen|pen, stylus, ink|Stift, Eingabestift, Ink, pen
+Page_autoplay|AutoPlay|Automatische Wiedergabe
+Keywords_autoplay|autoplay, removable drives, memory card|AutoPlay, Wechseldatenträger, Speicherkarte
+Page_usb|USB|USB
+Keywords_usb|usb notifications|USB-Benachrichtigungen
+Page_network_status|Network & internet|Netzwerk und Internet
+Keywords_network_status|network, internet, connection|Netzwerk, Internet, Verbindung, network
+Page_network_wifi|Wi-Fi|WLAN
+Keywords_network_wifi|wifi, wlan, wireless, hotspot networks|WLAN, Wi-Fi, wifi, drahtlos, Funknetz
+Page_network_ethernet|Ethernet|Ethernet
+Keywords_network_ethernet|lan, cable, wired|LAN, Kabel, kabelgebunden, Netzwerkkabel
+Page_network_vpn|VPN|VPN
+Keywords_network_vpn|vpn, virtual private network|VPN, virtuelles privates Netzwerk
+Page_network_mobilehotspot|Mobile hotspot|Mobiler Hotspot
+Keywords_network_mobilehotspot|hotspot, tethering, share internet|Hotspot, Tethering, Internet teilen
+Page_network_airplanemode|Airplane mode|Flugzeugmodus
+Keywords_network_airplanemode|flight mode, airplane|Flugmodus, Flugzeug, airplane mode
+Page_network_proxy|Proxy|Proxy
+Keywords_network_proxy|proxy server|Proxyserver
+Page_network_advancedsettings|Advanced network settings|Erweiterte Netzwerkeinstellungen
+Keywords_network_advancedsettings|network adapters, network reset, dns, ip address, data usage|Netzwerkadapter, Netzwerk zurücksetzen, DNS, IP-Adresse, Datennutzung
+Page_personalization|Personalization|Personalisierung
+Keywords_personalization|customize, look|anpassen, Aussehen, personalization
+Page_personalization_background|Background|Hintergrund
+Keywords_personalization_background|wallpaper, desktop background, slideshow|Hintergrundbild, Desktophintergrund, Wallpaper, Diashow
+Page_colors|Colors|Farben
+Keywords_colors|dark mode, light mode, accent color, transparency|Dunkelmodus, dunkler Modus, heller Modus, Akzentfarbe, Transparenz, dark mode
+Page_themes|Themes|Designs
+Keywords_themes|theme, desktop icons, cursor|Design, Themes, Desktopsymbole, Mauszeiger
+Page_lockscreen|Lock screen|Sperrbildschirm
+Keywords_lockscreen|lock screen picture, spotlight, screen saver|Sperrbildschirmbild, Spotlight, Bildschirmschoner, lock screen
+Page_personalization_start|Start|Start
+Keywords_personalization_start|start menu, pinned, recommended|Startmenü, angeheftet, empfohlen, start menu
+Page_taskbar|Taskbar|Taskleiste
+Keywords_taskbar|taskbar alignment, system tray, widgets, search box|Ausrichtung der Taskleiste, Infobereich, Widgets, Suchfeld, taskbar
+Page_fonts|Fonts|Schriftarten
+Keywords_fonts|font, typeface, install fonts|Schrift, Schriftart installieren, fonts
+Page_appsfeatures|Installed apps|Installierte Apps
+Keywords_appsfeatures|uninstall, remove app, programs, apps & features|deinstallieren, App entfernen, Programme, Apps und Features, uninstall
+Page_defaultapps|Default apps|Standard-Apps
+Keywords_defaultapps|default browser, open with, file associations|Standardbrowser, öffnen mit, Dateizuordnungen, default apps
+Page_optionalfeatures|Optional features|Optionale Features
+Keywords_optionalfeatures|windows features, add feature|Windows-Features, Feature hinzufügen
+Page_appsforwebsites|Apps for websites|Apps für Websites
+Keywords_appsforwebsites|open links in apps|Links in Apps öffnen
+Page_videoplayback|Video playback|Videowiedergabe
+Keywords_videoplayback|video, hdr video|Video, HDR-Video
+Page_startupapps|Startup|Autostart
+Keywords_startupapps|startup apps, autostart, run at sign in|Autostart-Apps, beim Anmelden starten, startup
+Page_yourinfo|Your info|Ihre Infos
+Keywords_yourinfo|account picture, microsoft account, profile|Kontobild, Microsoft-Konto, Profil
+Page_emailandaccounts|Email & accounts|E-Mail und Konten
+Keywords_emailandaccounts|email, mail accounts|E-Mail, Mailkonten, email
+Page_signinoptions|Sign-in options|Anmeldeoptionen
+Keywords_signinoptions|password, pin, windows hello, face, fingerprint, dynamic lock|Kennwort, Passwort, PIN, Windows Hello, Gesichtserkennung, Fingerabdruck, dynamische Sperre
+Page_otherusers|Other users|Andere Benutzer
+Keywords_otherusers|add user, family, user accounts|Benutzer hinzufügen, Familie, Benutzerkonten
+Page_backup|Windows Backup|Windows-Sicherung
+Keywords_backup|backup, onedrive, sync|Sicherung, Backup, OneDrive, Synchronisierung
+Page_workplace|Access work or school|Auf Arbeits- oder Schulkonto zugreifen
+Keywords_workplace|work account, school account, mdm|Arbeitskonto, Schulkonto, Geschäftskonto, MDM
+Page_dateandtime|Date & time|Datum und Uhrzeit
+Keywords_dateandtime|clock, time zone, sync time|Uhr, Uhrzeit, Zeitzone, Zeit synchronisieren
+Page_regionlanguage|Language & region|Sprache und Region
+Keywords_regionlanguage|language, display language, region, country, format, keyboard layout|Sprache, Anzeigesprache, Region, Land, Format, Tastaturlayout
+Page_gaming_gamebar|Game Bar|Game Bar
+Keywords_gaming_gamebar|xbox game bar, game overlay|Xbox Game Bar, Spieleleiste
+Page_gaming_gamedvr|Captures|Aufnahmen
+Keywords_gaming_gamedvr|screen recording, game clips, record|Bildschirmaufnahme, Spielclips, aufnehmen
+Page_gaming_gamemode|Game Mode|Spielmodus
+Keywords_gaming_gamemode|gaming performance|Spieleleistung, game mode
+Page_easeofaccess|Accessibility|Barrierefreiheit
+Keywords_easeofaccess|ease of access|Erleichterte Bedienung, accessibility
+Page_easeofaccess_display|Text size|Textgröße
+Keywords_easeofaccess_display|font size, larger text, bigger text|Schriftgröße, größerer Text, Text vergrößern
+Page_easeofaccess_mousepointer|Mouse pointer and touch|Mauszeiger und Toucheingabe
+Keywords_easeofaccess_mousepointer|cursor size, pointer color|Zeigergröße, Cursor, Zeigerfarbe
+Page_easeofaccess_magnifier|Magnifier|Bildschirmlupe
+Keywords_easeofaccess_magnifier|zoom, magnify|Lupe, Zoom, vergrößern, magnifier
+Page_easeofaccess_highcontrast|Contrast themes|Kontrastdesigns
+Keywords_easeofaccess_highcontrast|high contrast|hoher Kontrast, Kontrast
+Page_easeofaccess_narrator|Narrator|Sprachausgabe
+Keywords_easeofaccess_narrator|screen reader, read aloud|Bildschirmsprachausgabe, Screenreader, vorlesen, Narrator
+Page_easeofaccess_closedcaptioning|Captions|Untertitel
+Keywords_easeofaccess_closedcaptioning|subtitles, live captions, closed captions|Liveuntertitel, Untertitel, captions
+Page_easeofaccess_keyboard|Keyboard|Tastatur
+Keywords_easeofaccess_keyboard|sticky keys, filter keys, on-screen keyboard|Einrastfunktion, Anschlagverzögerung, Bildschirmtastatur, keyboard
+Page_privacy|Privacy & security|Datenschutz und Sicherheit
+Keywords_privacy|privacy, permissions, security|Datenschutz, Berechtigungen, Sicherheit, privacy
+Page_windowsdefender|Windows Security|Windows-Sicherheit
+Keywords_windowsdefender|antivirus, defender, firewall, virus protection|Antivirus, Defender, Firewall, Virenschutz
+Page_findmydevice|Find my device|Mein Gerät suchen
+Keywords_findmydevice|lost device, locate|verlorenes Gerät, orten
+Page_developers|For developers|Für Entwickler
+Keywords_developers|developer mode, dev drive|Entwicklermodus, Dev Drive, developer
+Page_privacy_location|Location|Standort
+Keywords_privacy_location|location services, gps|Ortungsdienste, GPS, location
+Page_privacy_webcam|Camera|Kamera
+Keywords_privacy_webcam|webcam, camera access|Webcam, Kamerazugriff, camera
+Page_privacy_microphone|Microphone|Mikrofon
+Keywords_privacy_microphone|microphone access, mic|Mikrofonzugriff, Mic, microphone
+Page_windowsupdate|Windows Update|Windows Update
+Keywords_windowsupdate|update, check for updates, upgrade|Update, Aktualisierung, nach Updates suchen
+Page_windowsupdate_history|Update history|Updateverlauf
+Keywords_windowsupdate_history|installed updates, uninstall updates|installierte Updates, Updates deinstallieren
+Page_windowsupdate_options|Advanced options|Erweiterte Optionen
+Keywords_windowsupdate_options|active hours, delivery optimization, optional updates|Nutzungszeit, Übermittlungsoptimierung, optionale Updates
+Page_windowsinsider|Windows Insider Program|Windows-Insider-Programm
+Keywords_windowsinsider|insider, preview builds|Insider, Vorabversionen

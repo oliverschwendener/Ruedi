@@ -1,0 +1,12 @@
+// Lock, sleep (SystemCommandsProvider)
+LockWorkStation
+SetSuspendState
+
+// Telling apps the theme changed (SystemTheme)
+SendMessageTimeout
+HWND_BROADCAST
+WM_SETTINGCHANGE
+
+// Emptying the Recycle Bin
+SHEmptyRecycleBin
+SHERB_NOCONFIRMATION

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Colors feature's search provider. References only the core, the shared platform helpers and its own
+    pure logic, never another feature: features stay independent of each other.
+  -->
+  <Import Project="..\..\..\build\WindowsLibrary.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Ruedi.Core\Ruedi.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Ruedi.Platform\Ruedi.Platform.csproj" />
+    <ProjectReference Include="..\Ruedi.Colors.Core\Ruedi.Colors.Core.csproj" />
+  </ItemGroup>
+
+</Project>
