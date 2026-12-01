@@ -143,7 +143,7 @@ Ruedi is reserved in Partner Center as `1915OliverSchwendener.Ruedi` (Store ID `
 
 1. Tag the commit to release and push the tag, e.g. `git tag v0.1.0` and `git push origin v0.1.0`. The tag becomes the
    package version `0.1.0.0`, which must be higher than the last submission's. Versions below 1.0 mark pre-releases.
-2. On GitHub, run **Actions → Store package → Run workflow** with that tag.
+2. On GitHub, open **Actions → Store package → Run workflow**, pick that tag under "Use workflow from" and run it.
 3. Download the run's artifact (`ruedi-store-v0.1.0`) and upload the `.msixbundle` in it to a new submission in Partner
    Center. It's unsigned on purpose: the Store signs it.
 

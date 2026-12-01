@@ -1,45 +1,44 @@
 name: Store package
 
-# Builds the Microsoft Store upload for a tag, on demand: Actions → "Store package" → Run workflow, enter the tag.
-# The tag (v1.2.0 or 1.2.0) becomes the package version 1.2.0.0; the bundle (x64, ARM64, x86, unsigned: Partner
-# Center signs it) is attached to the run as an artifact, ready to upload in Partner Center.
+# Builds the Microsoft Store upload for a tag, on demand: Actions → "Store package" → Run workflow, and pick the tag
+# under "Use workflow from". The tag (v1.2.0 or 1.2.0) becomes the package version 1.2.0.0; the bundle (x64, ARM64,
+# x86, unsigned: Partner Center signs it) is attached to the run as an artifact, ready to upload in Partner Center.
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Tag to build, like v1.2.0 (becomes Store version 1.2.0.0; must be higher than the last submission)
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: store-${{ inputs.tag }}
+  group: store-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   package:
-    name: Store package (${{ inputs.tag }})
+    name: Store package (${{ github.ref_name }})
     runs-on: windows-latest
     timeout-minutes: 45
 
     steps:
-      # Before anything else: the tag only ever reaches scripts through the environment, never pasted into them.
+      # Before anything else: a branch has no version to build, and the tag only ever reaches scripts through the
+      # environment, never pasted into them.
       - name: Check the tag
         shell: pwsh
         env:
-          TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
         run: |
+          if ($env:REF_TYPE -ne 'tag') {
+            throw "Pick a tag under 'Use workflow from', not the branch '$env:TAG'."
+          }
+
           if ($env:TAG -notmatch '^v?\d+\.\d+\.\d+$') {
             throw "Tag '$env:TAG' must look like v1.2.0 or 1.2.0."
           }
 
       - name: Check out the tag
         uses: actions/checkout@v7
-        with:
-          ref: refs/tags/${{ inputs.tag }}
 
       - name: Set up .NET (version from global.json)
         uses: actions/setup-dotnet@v6
@@ -55,13 +54,13 @@ jobs:
       - name: Build the Store upload
         shell: pwsh
         env:
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ github.ref_name }}
         run: ./tools/New-StorePackage.ps1 -Version $env:TAG
 
       - name: Upload the bundle
         uses: actions/upload-artifact@v7
         with:
-          name: ruedi-store-${{ inputs.tag }}
+          name: ruedi-store-${{ github.ref_name }}
           path: artifacts/store/*.msixbundle
           if-no-files-found: error
           # The bundle is already compressed.
