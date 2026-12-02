@@ -12,7 +12,7 @@ successor of [ueli](https://github.com/oliverschwendener/ueli).
 >
 > It's open source so you can copy it and change it to fit your own needs. See [License](#license).
 
-![Ruedi searching for "vis": matching apps and a bookmark, each in its own section](docs/example.png)
+![Ruedi open over the desktop with an empty search box, listing installed apps in its Apps section](docs/example.png)
 
 - Runs in the background with a tray icon, light or dark to match the taskbar. Press **Alt+Space** to open it.
 - Start typing right away. Results filter on each keystroke.
