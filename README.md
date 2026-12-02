@@ -137,19 +137,6 @@ don't touch keyboard or mouse meanwhile; your settings and clipboard are restore
 pwsh tests/smoke.ps1
 ```
 
-## Release to the Microsoft Store
-
-Ruedi is reserved in Partner Center as `1915OliverSchwendener.Ruedi` (Store ID `9N69QPBR8ZKJ`).
-
-1. Tag the commit to release and push the tag, e.g. `git tag v0.1.0` and `git push origin v0.1.0`. The tag becomes the
-   package version `0.1.0.0`, which must be higher than the last submission's. Versions below 1.0 mark pre-releases.
-2. On GitHub, open **Actions → Store package → Run workflow**, pick that tag under "Use workflow from" and run it.
-3. Download the run's artifact (`ruedi-store-v0.1.0`) and upload the `.msixbundle` in it to a new submission in Partner
-   Center. It's unsigned on purpose: the Store signs it.
-
-To build the same bundle locally: `pwsh tools/New-StorePackage.ps1 -Version 0.1.0` (this stamps the version into
-`Package.appxmanifest`; don't commit that change).
-
 ## Layout
 
 | Path | What |
@@ -170,10 +157,11 @@ To build the same bundle locally: `pwsh tools/New-StorePackage.ps1 -Version 0.1.
 | `tests/Ruedi.Tests` | xUnit tests for the core library |
 | `tests/smoke.ps1` | End-to-end smoke test of the running app (`winapp run` + `winapp ui`) |
 | `tools/Update-Strings.ps1` | Regenerates every project's `.resw` files from its `Strings.txt` (English/German) |
-| `tools/New-StorePackage.ps1` | Builds the Microsoft Store upload (unsigned, self-contained `.msixbundle`, x64/ARM64/x86) into `artifacts/store` (see "Release to the Microsoft Store") |
+| `tools/New-StorePackage.ps1` | Builds the Microsoft Store upload (unsigned, self-contained `.msixbundle`, x64/ARM64/x86) into `artifacts/store` (see [docs/store/RELEASING.md](docs/store/RELEASING.md)) |
 | `build/*.props` | Shared settings for the Windows libraries and the test projects |
 | `.github/workflows/ci.yml`, `Directory.Build.props`, `global.json`, `.editorconfig` | CI and strict, reproducible builds |
 | `.github/workflows/store.yml` | Builds the Store upload for a tag, started by hand |
+| `docs/store/RELEASING.md` | How to release to the Microsoft Store |
 | `.githooks/pre-push` | Runs CI's checks (formatting, build, tests) before a push; enable with `git config core.hooksPath .githooks` |
 | `.github/renovate.json` | Weekly dependency update PRs (Renovate); minor and patch updates merge themselves once CI passes |
 
