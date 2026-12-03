@@ -20,9 +20,14 @@ namespace Ruedi.Core.Search;
 /// (<see cref="ValueOf"/>). Null or empty for none.
 /// </param>
 /// <param name="Layout">How the launcher shows the scope: a result list (the default) or a text editor.</param>
+/// <param name="QueryTitle">
+/// A shortcut into the scope from any main search, e.g. "Search files and folders for “{0}”" ({0} is what was typed):
+/// whenever something is typed in the main search, it lists this entry too, below what matched, and choosing it opens
+/// the scope with what was typed already searched for. Localized. Null, the default: no such entry.
+/// </param>
 public sealed record SearchScope(
     string Id, string Name, string Title, string Placeholder, IReadOnlyList<string> Keywords, string? IconKey = null,
-    IReadOnlyList<ScopeChoice>? Choices = null, ScopeLayout Layout = ScopeLayout.List)
+    IReadOnlyList<ScopeChoice>? Choices = null, ScopeLayout Layout = ScopeLayout.List, string? QueryTitle = null)
 {
     /// <summary>The scope's options, none when it has none.</summary>
     public IReadOnlyList<ScopeChoice> AllChoices => Choices ?? [];
@@ -73,11 +78,42 @@ public sealed record ScopeChoice(string Id, string Title, IReadOnlyList<Settings
     public int SelectedIndex => Math.Max(0, Options.ToList().FindIndex(o => o.Value == Value));
 }
 
+/// <summary>
+/// What a query entry (<see cref="SearchScope.QueryTitle"/>) carries: the scope it opens, and what to search for there.
+/// </summary>
+public sealed record ScopeQuery(SearchScope Scope, string Query);
+
 /// <summary>The entries scopes get in the main search (<see cref="SearchScope"/>).</summary>
 public static class ScopeEntries
 {
     /// <summary>An entry's local ID: never one of the source's own (no path, URL or name looks like it).</summary>
     public static string LocalId(SearchScope scope) => $"<scope:{scope.Id}>";
+
+    /// <summary>A query entry's local ID: one per scope, whatever was typed.</summary>
+    public static string QueryLocalId(SearchScope scope) => $"<scope:{scope.Id}:query>";
+
+    /// <summary>
+    /// The query entry (<see cref="SearchScope.QueryTitle"/>) for <paramref name="query"/>, or null when the scope has
+    /// none or nothing was typed. It exists for this query only (no favorite), and shows after every match
+    /// (<see cref="SearchResult.IsFallback"/>), so Enter still opens the best match when something matched.
+    /// </summary>
+    public static SearchResult? QueryEntryFor(ISearchProvider provider, SearchScope scope, string query)
+    {
+        var typed = query.Trim();
+        if (scope.QueryTitle is not { } title || typed.Length == 0)
+        {
+            return null;
+        }
+
+        return new(provider.Id, QueryLocalId(scope), string.Format(System.Globalization.CultureInfo.CurrentCulture, title, typed))
+        {
+            IconKey = scope.IconKey,
+            Data = new ScopeQuery(scope, typed),
+            Score = 0, // its title contains the query, but it isn't a match
+            IsFallback = true,
+            CanBeFavorite = false,
+        };
+    }
 
     /// <summary>
     /// The entry for one of <paramref name="provider"/>'s scopes. It belongs to the provider (its section, its icons),
@@ -91,10 +127,30 @@ public static class ScopeEntries
             Keywords = scope.Keywords,
         };
 
-    /// <summary>The entries that match <paramref name="query"/> (by title or keyword, like commands); all for an empty one.</summary>
-    public static IReadOnlyList<SearchResult> Search(ISearchProvider provider, IEnumerable<SearchScope> scopes, string query) =>
-        TitleKeywordSearch.Search(
-            scopes.Select(scope => EntryFor(provider, scope)), query, static r => r.Title, static r => ((SearchScope)r.Data!).Keywords);
+    /// <summary>
+    /// The entries that match <paramref name="query"/> (by title or keyword, like commands; all for an empty one),
+    /// then the scopes' query entries.
+    /// </summary>
+    public static IReadOnlyList<SearchResult> Search(ISearchProvider provider, IEnumerable<SearchScope> scopes, string query)
+    {
+        var all = scopes.ToList();
+        var matches = TitleKeywordSearch.Search(
+            all.Select(scope => EntryFor(provider, scope)), query, static r => r.Title, static r => ((SearchScope)r.Data!).Keywords);
+        var queryEntries = all.Select(scope => QueryEntryFor(provider, scope, query)).OfType<SearchResult>().ToList();
+        return queryEntries.Count == 0 ? matches : [.. matches, .. queryEntries];
+    }
 
-    public static bool IsEntry(SearchResult result) => result.Data is SearchScope scope && result.LocalId == LocalId(scope);
+    /// <summary>Whether <paramref name="result"/> opens a scope: a scope's entry or its query entry.</summary>
+    public static bool IsEntry(SearchResult result) => ScopeOf(result) is not null;
+
+    /// <summary>The scope <paramref name="result"/> opens, or null if it isn't a scope's entry.</summary>
+    public static SearchScope? ScopeOf(SearchResult result) => result.Data switch
+    {
+        SearchScope scope when result.LocalId == LocalId(scope) => scope,
+        ScopeQuery entry when result.LocalId == QueryLocalId(entry.Scope) => entry.Scope,
+        _ => null,
+    };
+
+    /// <summary>What to search for in the scope <paramref name="result"/> opens: empty, except for a query entry.</summary>
+    public static string QueryOf(SearchResult result) => result.Data is ScopeQuery entry ? entry.Query : string.Empty;
 }

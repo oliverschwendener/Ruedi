@@ -8,9 +8,11 @@
   <data name="Description" xml:space="preserve"><value>Searches the web with Google, DuckDuckGo or Brave Search, each in a search of its own with the engine&apos;s suggestions: choose “Search Google” and so on in the launcher</value></data>
   <data name="Scope_Title" xml:space="preserve"><value>Search {0}</value></data>
   <data name="Scope_Keywords" xml:space="preserve"><value>web, internet, search engine, online, browser</value></data>
+  <data name="Scope_QueryTitle" xml:space="preserve"><value>Search {0} for “{1}”</value></data>
   <data name="SearchWith" xml:space="preserve"><value>Search with {0}</value></data>
   <data name="Action_Open" xml:space="preserve"><value>Search in browser</value></data>
   <data name="Action_CopyUrl" xml:space="preserve"><value>Copy search link</value></data>
   <data name="Setting_Engines" xml:space="preserve"><value>Search engines</value></data>
-  <data name="Setting_EnginesDescription" xml:space="preserve"><value>Each one you turn on gets its own entry in the launcher. Inside it, what you type is sent to that engine for suggestions.</value></data>
+  <data name="Setting_EnginesDescription" xml:space="preserve"><value>Each one you turn on gets its own entry in the launcher. Inside it, what you type is sent to that engine for suggestions. Suggested engines also appear at the end of every search, as “Search Google for …”.</value></data>
+  <data name="Setting_Suggest" xml:space="preserve"><value>Suggest in main search</value></data>
 </root>

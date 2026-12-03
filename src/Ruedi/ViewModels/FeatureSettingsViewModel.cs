@@ -26,6 +26,7 @@ public sealed partial class FeatureSettingsViewModel : ObservableObject
                 ChecklistSetting checklist => new ChecklistSettingViewModel(checklist, settings),
                 ChoiceSetting choice => new ChoiceSettingViewModel(choice, settings),
                 SecretSetting secret => new SecretSettingViewModel(secret, settings),
+                ToggleSetting toggle => new ToggleSettingViewModel(toggle, settings),
                 _ => null, // a kind of setting this version cant show
             })
             .OfType<object>()
@@ -57,6 +58,33 @@ public sealed partial class FeatureSettingsViewModel : ObservableObject
     /// <see cref="ChoiceSettingViewModel"/>s (the page picks a template per type).
     /// </summary>
     public IReadOnlyList<object> Settings { get; }
+}
+
+/// <summary>Something to turn on or off, shown as a switch.</summary>
+public sealed partial class ToggleSettingViewModel : ObservableObject
+{
+    private readonly ToggleSetting _setting;
+    private readonly FeatureSettings _settings;
+
+    internal ToggleSettingViewModel(ToggleSetting setting, FeatureSettings settings)
+    {
+        _setting = setting;
+        _settings = settings;
+        IsOn = settings.IsOn(setting);
+    }
+
+    public string Title => _setting.Title;
+
+    public string Description => _setting.Description;
+
+    /// <summary>"Setting_<key>": a stable name for UI automation (the smoke test).</summary>
+    public string AutomationId => "Setting_" + _setting.Key;
+
+    [ObservableProperty]
+    public partial bool IsOn { get; set; }
+
+    // Also runs for the initial value; SetOn stores only real changes.
+    partial void OnIsOnChanged(bool value) => _settings.SetOn(_setting, value);
 }
 
 /// <summary>One option out of several, shown as a drop-down.</summary>
@@ -140,6 +168,7 @@ public sealed class ChecklistSettingViewModel
         Title = setting.Title;
         Description = setting.Description;
         Options = setting.Options.Select(o => new ChecklistOptionViewModel(setting, o, settings)).ToList();
+        HasSubSwitch = setting.SubSwitch is not null;
     }
 
     public string Title { get; }
@@ -147,6 +176,9 @@ public sealed class ChecklistSettingViewModel
     public string Description { get; }
 
     public IReadOnlyList<ChecklistOptionViewModel> Options { get; }
+
+    /// <summary>Whether every option has a second switch (<see cref="ChecklistSetting.SubSwitch"/>): drawn as a card per option.</summary>
+    public bool HasSubSwitch { get; }
 }
 
 public sealed partial class ChecklistOptionViewModel : ObservableObject
@@ -161,6 +193,7 @@ public sealed partial class ChecklistOptionViewModel : ObservableObject
         _option = option;
         _settings = settings;
         IsChecked = settings.IsChecked(setting, option.Value);
+        IsSubSwitchOn = setting.SubSwitch is not null && settings.IsSubSwitchOn(setting, option.Value);
     }
 
     public string Title => _option.Title;
@@ -169,4 +202,26 @@ public sealed partial class ChecklistOptionViewModel : ObservableObject
     public partial bool IsChecked { get; set; }
 
     partial void OnIsCheckedChanged(bool value) => _settings.SetChecked(_setting, _option.Value, value);
+
+    /// <summary>The label of the second switch under the option (<see cref="ChecklistSetting.SubSwitch"/>).</summary>
+    public string SubSwitchTitle => _setting.SubSwitch?.Title ?? string.Empty;
+
+    /// <summary>"Google: Suggest in main search": every option's switch has the same label, so screen readers get which one.</summary>
+    public string SubSwitchAccessibleName => $"{Title}: {SubSwitchTitle}";
+
+    /// <summary>"Setting_<key>_<option>": a stable name for UI automation (the smoke test).</summary>
+    public string SubSwitchAutomationId => $"Setting_{_setting.SubSwitch?.Key}_{_option.Value}";
+
+    /// <summary>Kept while the option is unchecked (the switch is only greyed out), so checking it again brings it back.</summary>
+    [ObservableProperty]
+    public partial bool IsSubSwitchOn { get; set; }
+
+    partial void OnIsSubSwitchOnChanged(bool value)
+    {
+        // Also runs for the initial value; SetSubSwitchOn stores only real changes.
+        if (_setting.SubSwitch is not null)
+        {
+            _settings.SetSubSwitchOn(_setting, _option.Value, value);
+        }
+    }
 }

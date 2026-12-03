@@ -241,10 +241,12 @@ public sealed class SearchAggregator : IDisposable
             }
 
             // Best title match first; the provider's own order breaks ties and ranks what it matched otherwise
-            // (e.g. by path). List.Sort isn't stable, so order by index explicitly.
+            // (e.g. by path). Fallbacks (shortcuts offered on every search) after all of it. List.Sort isn't stable,
+            // so order by index explicitly.
             var ranked = own
                 .Select(static (r, i) => (r.Result, r.Score, Index: i))
-                .OrderByDescending(static r => r.Score)
+                .OrderBy(static r => r.Result.IsFallback)
+                .ThenByDescending(static r => r.Score)
                 .ThenBy(static r => r.Index)
                 .Select(static r => (r.Result, r.Score))
                 .ToList();
@@ -265,9 +267,11 @@ public sealed class SearchAggregator : IDisposable
             sections.Add(new SearchSection(SearchSectionKind.Favorites, null, orderedFavorites));
         }
 
-        // Without a query, sources keep their registration order; with one, the best match leads.
+        // Without a query, sources keep their registration order; with one, the best match leads. A section of
+        // fallbacks only comes after every section with a match, even one whose matches have no score (keywords).
         foreach (var source in sources
-            .OrderByDescending(s => hasQuery ? s.Results[0].Score : 0)
+            .OrderBy(static s => s.Results[0].Result.IsFallback)
+            .ThenByDescending(s => hasQuery ? s.Results[0].Score : 0)
             .ThenBy(static s => s.Order))
         {
             sections.Add(new SearchSection(

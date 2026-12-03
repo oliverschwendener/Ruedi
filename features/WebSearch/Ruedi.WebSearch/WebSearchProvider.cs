@@ -43,7 +43,7 @@ public sealed class WebSearchProvider : ISearchProvider, IDisposable
     /// <summary>The ID the provider's results and settings are stored under.</summary>
     public const string ProviderId = WebSearchResults.ProviderId;
 
-    /// <param name="settings">This feature's settings (<see cref="ProviderId"/>): which engines are offered.</param>
+    /// <param name="settings">This feature's settings (<see cref="ProviderId"/>): which engines are offered, and which every main search suggests.</param>
     public WebSearchProvider(DispatcherQueue dispatcherQueue, FeatureSettings settings)
     {
         _dispatcherQueue = dispatcherQueue;
@@ -52,10 +52,11 @@ public sealed class WebSearchProvider : ISearchProvider, IDisposable
             WebSearchResults.DisabledEnginesKey,
             Strings.Get("Setting_Engines"),
             Strings.Get("Setting_EnginesDescription"),
-            [.. SearchEngine.All.Select(static e => new SettingOption(e.Id, e.Name))]);
+            [.. SearchEngine.All.Select(static e => new SettingOption(e.Id, e.Name))],
+            new ChecklistSubSwitch(WebSearchResults.SuggestedEnginesKey, Strings.Get("Setting_Suggest"), WebSearchResults.SuggestedByDefault));
         _settings.Changed += (_, key) =>
         {
-            if (key == _engines.Key)
+            if (key == _engines.Key || key == WebSearchResults.SuggestedEnginesKey)
             {
                 ResultsChanged?.Invoke(this, EventArgs.Empty); // the main search's entries follow
             }
@@ -72,16 +73,17 @@ public sealed class WebSearchProvider : ISearchProvider, IDisposable
 
     public IReadOnlyList<FeatureSetting> Settings => [_engines];
 
-    /// <summary>One scope per engine the user has turned on, in the usual engine order.</summary>
+    /// <summary>One scope per engine the user has turned on, in the usual engine order; those suggested in the main search with a query title.</summary>
     public IReadOnlyList<SearchScope> Scopes
     {
         get
         {
             var title = Strings.Get("Scope_Title");
             var keywords = TitleKeywordSearch.ParseKeywords(Strings.Get("Scope_Keywords"));
+            var queryTitle = Strings.Get("Scope_QueryTitle");
             return [.. SearchEngine.All
                 .Where(e => _settings.IsChecked(_engines, e.Id))
-                .Select(e => WebSearchResults.ScopeFor(e, title, keywords))];
+                .Select(e => WebSearchResults.ScopeFor(e, title, keywords, _settings.IsSubSwitchOn(_engines, e.Id) ? queryTitle : null))];
         }
     }
 

@@ -29,11 +29,6 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $project = Join-Path $repo 'src\Ruedi'
 
-# German UI text as the app shows it: Swiss Windows (de-CH) gets Swiss spelling, ss for ß.
-function German([string]$text) {
-    if ((Get-UICulture).Name -eq 'de-CH') { $text.Replace('ß', 'ss') } else { $text }
-}
-
 # ----- Result tracking -----------------------------------------------------------------------------
 
 $script:results = [System.Collections.Generic.List[object]]::new()
@@ -74,6 +69,13 @@ function Keys([long]$hwnd, [string]$keys) { $null = Ui @('send-keys', $keys, '-w
 
 function TypeText([long]$hwnd, [string]$text) { $null = Ui @('send-keys', '--verbatim', $text, '-w', "$hwnd", '--via', 'send-input') }
 
+# Closes a window as its title bar's Close button does (WM_CLOSE), sent to that window only: no button found by its
+# name, which Windows translates, and no Alt+F4, which would close whatever window has the focus.
+Add-Type -Namespace RuediSmoke -Name User32 -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+'@
+function CloseWindow([long]$hwnd) { $null = [RuediSmoke.User32]::PostMessage([IntPtr]$hwnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
+
 function Focused([long]$hwnd) { UiJson @('get-focused', '-w', "$hwnd") }
 
 function FocusedId([long]$hwnd) { $f = Focused $hwnd; if ($f -and $f.element) { $f.element.automationId } else { $null } }
@@ -82,6 +84,10 @@ function Find([long]$hwnd, [string]$text) {
     $r = UiJson @('search', $text, '-w', "$hwnd", '--max', '50')
     if ($r -and $r.matches) { @($r.matches) } else { @() }
 }
+
+# The result rows that mention $text, without the main search's shortcuts ("Search Google for “…”"): those mention
+# whatever was typed.
+function Rows([long]$hwnd, [string]$text) { @(Find $hwnd $text | Where-Object { $_.type -eq 'ListItem' -and $_.name -notmatch '[“”„]' }) }
 
 # True when a text element with one of the given (localized) names is on screen, e.g. a section header.
 function HasHeader([long]$hwnd, [string[]]$names) {
@@ -152,7 +158,7 @@ try {
 
     # --- Typing filters -----------------------------------------------------------------------------
     SetQuery $lh 'Windows PowerShell'
-    $items = Find $lh 'Windows PowerShell' | Where-Object type -eq 'ListItem'
+    $items = Rows $lh 'Windows PowerShell'
     Check 'Typing filters the results' ($items.Count -ge 1) "$($items.Count) matching list item(s)"
 
     # --- Direct action shortcut: copy path --------------------------------------------------------
@@ -230,8 +236,7 @@ try {
             $null = Ui @('invoke', $showAgain, '-w', "$sh")
             Start-Sleep -Milliseconds 800
             Check '"Show again" on the settings page shows it again' ((-not (HiddenIds | Where-Object { $_ -match 'powershell\.exe$' })) -and (PowerShellListed))
-            $closeTitle = if ((Get-UICulture).Name -like 'de*') { German 'Schließen' } else { 'Close' }
-            $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
+            CloseWindow $sh
             Start-Sleep -Seconds 1
         }
         else {
@@ -330,8 +335,7 @@ try {
         $sh = SettingsHwnd
         Check 'The notice''s button opens the key field in the settings' ($sh -and [bool](Find $sh 'DeepL' | Where-Object { $_.type -eq 'Edit' -or $_.type -eq 'Text' })) "settings window: $sh"
         if ($sh) {
-            $closeTitle = if ($german) { German 'Schließen' } else { 'Close' }
-            $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
+            CloseWindow $sh
             Start-Sleep -Seconds 1
         }
         $lh = ShowLauncher
@@ -374,7 +378,7 @@ try {
         Select-Object -First 1
     if ($bookmark) {
         SetQuery $lh $bookmark.name
-        $items = Find $lh $bookmark.name | Where-Object type -eq 'ListItem'
+        $items = Rows $lh $bookmark.name
         Check 'Bookmarks show up in search' ($items.Count -ge 1) "searched: $($bookmark.name)"
         $bookmarkHits = $items.Count
         Set-Clipboard -Value 'smoke-test'
@@ -390,7 +394,7 @@ try {
     # --- Windows Settings pages: found by name and by keyword; copies the link, opens nothing ------------
     $taskbarTitle = if ((Get-UICulture).Name -like 'de*') { 'Taskleiste' } else { 'Taskbar' }
     SetQuery $lh $taskbarTitle
-    $items = Find $lh $taskbarTitle | Where-Object type -eq 'ListItem'
+    $items = Rows $lh $taskbarTitle
     Check 'Settings pages show up in search' ($items.Count -ge 1) "searched: $taskbarTitle"
     Set-Clipboard -Value 'smoke-test'
     Keys $lh 'ctrl+shift+c'
@@ -478,17 +482,20 @@ try {
     Check 'Ctrl+, opens the settings window' ([bool]$sh)
     Check 'The launcher stays open behind the settings window' ([bool](LauncherHwnd))
     if ($sh) {
-        # Result size: saved, and back to what it was.
-        function ResultSize { $v = (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).resultSize; if ($v) { $v } else { 'Small' } }
-        $sizeTitles = if ((Get-UICulture).Name -like 'de*') { @{ Small = 'Klein'; Medium = 'Mittel'; Large = (German 'Groß') } } else { @{ Small = 'Small'; Medium = 'Medium'; Large = 'Large' } }
-        $sizeBefore = ResultSize
-        $sizeOther = if ($sizeBefore -eq 'Large') { 'Small' } else { 'Large' }
-        function ChooseSize([string]$size) {
-            $null = Ui @('invoke', 'ResultSizeComboBox', '-w', "$sh")
+        # Picks an option of a drop-down, both by AutomationId ("ResultSize_Large"): no displayed text, which
+        # depends on the app's language and spelling.
+        function ChooseOption([string]$comboBox, [string]$option) {
+            $null = Ui @('invoke', $comboBox, '-w', "$sh")
             Start-Sleep -Milliseconds 600
-            $null = Ui @('invoke', $sizeTitles[$size], '--type', 'ListItem', '-w', "$sh")
+            $null = Ui @('invoke', $option, '-w', "$sh")
             Start-Sleep -Milliseconds 800
         }
+
+        # Result size: saved, and back to what it was.
+        function ResultSize { $v = (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).resultSize; if ($v) { $v } else { 'Small' } }
+        $sizeBefore = ResultSize
+        $sizeOther = if ($sizeBefore -eq 'Large') { 'Small' } else { 'Large' }
+        function ChooseSize([string]$size) { ChooseOption 'ResultSizeComboBox' "ResultSize_$size" }
         ChooseSize $sizeOther
         Check 'The result size is saved' ((ResultSize) -eq $sizeOther) "resultSize: $(ResultSize)"
         ChooseSize $sizeBefore
@@ -496,15 +503,9 @@ try {
 
         # When the search is empty (layout): saved, and back to what it was (Expanded unless the file says otherwise).
         function LauncherLayout { $v = (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).layout; if ($v) { $v } else { 'Expanded' } }
-        $layoutTitles = if ((Get-UICulture).Name -like 'de*') { @{ Expanded = 'Alle Ergebnisse anzeigen'; Collapsed = 'Nur die Suchleiste anzeigen' } } else { @{ Expanded = 'Show all results'; Collapsed = 'Show only the search bar' } }
         $layoutBefore = LauncherLayout
         $layoutOther = if ($layoutBefore -eq 'Collapsed') { 'Expanded' } else { 'Collapsed' }
-        function ChooseLayout([string]$layout) {
-            $null = Ui @('invoke', 'LayoutComboBox', '-w', "$sh")
-            Start-Sleep -Milliseconds 600
-            $null = Ui @('invoke', $layoutTitles[$layout], '--type', 'ListItem', '-w', "$sh")
-            Start-Sleep -Milliseconds 800
-        }
+        function ChooseLayout([string]$layout) { ChooseOption 'LayoutComboBox' "Layout_$layout" }
         ChooseLayout $layoutOther
         Check 'The layout is saved' ((LauncherLayout) -eq $layoutOther) "layout: $(LauncherLayout)"
         if ($layoutOther -ne 'Collapsed') { ChooseLayout 'Collapsed' } # The user's own layout was collapsed.
@@ -544,16 +545,9 @@ try {
 
         # Fuzzy matches: saved, and back to what it was (Strict unless the file says otherwise).
         function FuzzyMatching { $v = (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).fuzzyMatching; if ($v) { $v } else { 'Strict' } }
-        $fuzzyTitles = if ((Get-UICulture).Name -like 'de*') { @{ Off = 'Aus'; Strict = 'Streng'; Loose = 'Locker' } } else { @{ Off = 'Off'; Strict = 'Strict'; Loose = 'Loose' } }
         $fuzzyBefore = FuzzyMatching
         $fuzzyOther = if ($fuzzyBefore -eq 'Loose') { 'Strict' } else { 'Loose' }
-        function ChooseFuzzy([string]$level) {
-            $null = Ui @('invoke', 'FuzzyComboBox', '-w', "$sh")
-            Start-Sleep -Milliseconds 600
-            # Only the list entry: the card's description also contains "Streng" / "Strict".
-            $null = Ui @('invoke', $fuzzyTitles[$level], '--type', 'ListItem', '-w', "$sh")
-            Start-Sleep -Milliseconds 800
-        }
+        function ChooseFuzzy([string]$level) { ChooseOption 'FuzzyComboBox' "Fuzzy_$level" }
         ChooseFuzzy $fuzzyOther
         Check 'The fuzzy matching level is saved' ((FuzzyMatching) -eq $fuzzyOther) "fuzzyMatching: $(FuzzyMatching)"
         ChooseFuzzy $fuzzyBefore
@@ -580,7 +574,7 @@ try {
         if ($wasOn -and $bookmark) {
             $lh = ShowLauncher
             SetQuery $lh $bookmark.name
-            $items = Find $lh $bookmark.name | Where-Object type -eq 'ListItem'
+            $items = Rows $lh $bookmark.name
             # Apps may match the same text; the bookmark itself must be gone.
             Check 'A source that is off shows no results' ($items.Count -lt $bookmarkHits) "searched: $($bookmark.name), $($items.Count) of $bookmarkHits left"
             Keys $lh 'escape'
@@ -615,8 +609,7 @@ try {
         $lh = ShowLauncher
         Keys $lh 'ctrl+vk=0xBC'
         Start-Sleep -Seconds 1
-        $closeTitle = if ((Get-UICulture).Name -like 'de*') { German 'Schließen' } else { 'Close' }
-        $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
+        CloseWindow $sh
         Start-Sleep -Seconds 1
         Check 'Closing the settings window hides the launcher behind it' ((-not (SettingsHwnd)) -and (-not (LauncherHwnd)) -and (Alive))
     }
@@ -638,7 +631,7 @@ try {
         $toOther = if ($wasLight) { if ($german) { 'Zum dunklen Modus wechseln' } else { 'Switch to dark mode' } } else { if ($german) { 'Zum hellen Modus wechseln' } else { 'Switch to light mode' } }
         $toBack = if ($wasLight) { if ($german) { 'Zum hellen Modus wechseln' } else { 'Switch to light mode' } } else { if ($german) { 'Zum dunklen Modus wechseln' } else { 'Switch to dark mode' } }
         SetQuery $lh $toBack
-        Check 'The current theme is not offered' (-not (Find $lh $toBack | Where-Object { $_.type -eq 'ListItem' }))
+        Check 'The current theme is not offered' (-not (Rows $lh $toBack))
         SetQuery $lh $toOther
         Keys $lh 'enter'
         Start-Sleep -Seconds 2
@@ -677,8 +670,7 @@ try {
     $sh = SettingsHwnd
     Check 'The "Open Ruedi settings" command opens the settings window' ([bool]$sh)
     if ($sh) {
-        $closeTitle = if ($german) { German 'Schließen' } else { 'Close' }
-        $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
+        CloseWindow $sh
         Start-Sleep -Seconds 1
     }
 

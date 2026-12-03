@@ -5,12 +5,15 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  <data name="Source" xml:space="preserve"><value>Dateien und Ordner</value></data>
-  <data name="Description" xml:space="preserve"><value>Dateien und Ordner aus dem Windows-Suchindex, in einer eigenen Suche: Wählen Sie im Launcher „Dateien und Ordner durchsuchen“</value></data>
+  <data name="Description" xml:space="preserve"><value>Dateien und Ordner aus dem Windows-Suchindex, in einer eigenen Suche: Wählen Sie im Launcher „Dateien und Ordner durchsuchen“ oder suchen Sie direkt aus der Hauptsuche nach dem Eingegebenen</value></data>
   <data name="Scope_Title" xml:space="preserve"><value>Dateien und Ordner durchsuchen</value></data>
   <data name="Scope_Placeholder" xml:space="preserve"><value>Dateien und Ordner durchsuchen</value></data>
   <data name="Scope_Keywords" xml:space="preserve"><value>Dateien, Ordner, Datei, Dokumente, finden, Explorer, files, folders</value></data>
+  <data name="Scope_QueryTitle" xml:space="preserve"><value>Dateien und Ordner nach „{0}“ durchsuchen</value></data>
   <data name="Action_Open" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Action_ShowInExplorer" xml:space="preserve"><value>Im Datei-Explorer anzeigen</value></data>
   <data name="Action_CopyPath" xml:space="preserve"><value>Pfad kopieren</value></data>
   <data name="Action_CopyName" xml:space="preserve"><value>Namen kopieren</value></data>
+  <data name="Setting_QueryEntry" xml:space="preserve"><value>Dateisuche in der Hauptsuche vorschlagen</value></data>
+  <data name="Setting_QueryEntryDescription" xml:space="preserve"><value>Was immer Sie im Launcher eingeben, am Ende der Ergebnisse steht „Dateien und Ordner nach … durchsuchen“, das die Dateisuche mit dem Eingegebenen öffnet.</value></data>
 </root>

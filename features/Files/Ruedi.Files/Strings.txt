@@ -1,10 +1,13 @@
 # Strings of the Files feature: key|English|German. Run tools/Update-Strings.ps1 after editing.
 Source|Files and folders|Dateien und Ordner
-Description|Files and folders from the Windows Search index, in a search of their own: choose “Search files and folders” in the launcher|Dateien und Ordner aus dem Windows-Suchindex, in einer eigenen Suche: Wählen Sie im Launcher „Dateien und Ordner durchsuchen“
+Description|Files and folders from the Windows Search index, in a search of their own: choose “Search files and folders” in the launcher, or search for what you typed right from the main search|Dateien und Ordner aus dem Windows-Suchindex, in einer eigenen Suche: Wählen Sie im Launcher „Dateien und Ordner durchsuchen“ oder suchen Sie direkt aus der Hauptsuche nach dem Eingegebenen
 Scope_Title|Search files and folders|Dateien und Ordner durchsuchen
 Scope_Placeholder|Search files and folders|Dateien und Ordner durchsuchen
 Scope_Keywords|files, folders, file, folder, documents, find, explorer|Dateien, Ordner, Datei, Dokumente, finden, Explorer, files, folders
+Scope_QueryTitle|Search files and folders for “{0}”|Dateien und Ordner nach „{0}“ durchsuchen
 Action_Open|Open|Öffnen
 Action_ShowInExplorer|Show in File Explorer|Im Datei-Explorer anzeigen
 Action_CopyPath|Copy path|Pfad kopieren
 Action_CopyName|Copy name|Namen kopieren
+Setting_QueryEntry|Suggest a file search in the main search|Dateisuche in der Hauptsuche vorschlagen
+Setting_QueryEntryDescription|Whatever you type in the launcher, the results end with “Search files and folders for …”, which opens the file search with what you typed.|Was immer Sie im Launcher eingeben, am Ende der Ergebnisse steht „Dateien und Ordner nach … durchsuchen“, das die Dateisuche mit dem Eingegebenen öffnet.

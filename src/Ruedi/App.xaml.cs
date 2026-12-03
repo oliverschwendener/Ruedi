@@ -9,6 +9,7 @@ using Ruedi.Conversions;
 using Ruedi.Core.Commands;
 using Ruedi.Core.Search;
 using Ruedi.Files;
+using Ruedi.Files.Core;
 using Ruedi.Services;
 using Ruedi.SystemCommands;
 using Ruedi.Translator;
@@ -53,7 +54,7 @@ public sealed partial class App : Application, IDisposable
         [
             new AppsProvider(_dispatcherQueue),
             new BookmarksProvider(_dispatcherQueue, _settings.Feature(BookmarksProvider.ProviderId)),
-            new FilesProvider(),
+            new FilesProvider(_settings.Feature(FileSearch.ProviderId)),
             new WebSearchProvider(_dispatcherQueue, _settings.Feature(WebSearchProvider.ProviderId)),
             new TranslatorProvider(_settings.Feature(TranslatorProvider.ProviderId)),
             new WindowsSettingsProvider(),

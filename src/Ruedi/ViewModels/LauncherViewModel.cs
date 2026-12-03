@@ -364,10 +364,13 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
     // What the main search showed when a scope was entered, to come back to it.
     private string _mainQuery = string.Empty;
 
-    /// <summary>Opens the scope whose entry <paramref name="item"/> is, with an empty search box.</summary>
+    /// <summary>
+    /// Opens the scope whose entry <paramref name="item"/> is: with an empty search box, or, for a query entry, with
+    /// what was typed in the main search.
+    /// </summary>
     public void EnterScope(ResultItem item)
     {
-        if (item.Result.Data is not SearchScope scope)
+        if (ScopeEntries.ScopeOf(item.Result) is not { } scope)
         {
             return;
         }
@@ -376,7 +379,7 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
         _aggregator.SetScope(item.Result.ProviderId, scope);
         Scope = scope;
         ShowChoicesOf(scope);
-        SetQuery(string.Empty);
+        SetQuery(ScopeEntries.QueryOf(item.Result));
     }
 
     /// <summary>Back to the main search, as it was when the scope was entered. Nothing happens in the main search.</summary>

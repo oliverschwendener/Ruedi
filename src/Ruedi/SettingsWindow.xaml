@@ -39,6 +39,45 @@
                         </controls:SettingsExpander>
                     </DataTemplate>
                 </local:FeatureSettingTemplateSelector.Checklist>
+                <local:FeatureSettingTemplateSelector.ChecklistWithSubSwitch>
+                    <!--
+                        A checklist whose options have a second switch: a section header, then a card per option with
+                        its switch, which expands to the second one (greyed out while the option is off).
+                    -->
+                    <DataTemplate x:DataType="vm:ChecklistSettingViewModel">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{x:Bind Title}" />
+                            <TextBlock
+                                Margin="1,0,0,8"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Description}"
+                                TextWrapping="Wrap" />
+                            <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Options}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="4" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ChecklistOptionViewModel">
+                                        <controls:SettingsExpander Header="{x:Bind Title}">
+                                            <ToggleSwitch AutomationProperties.Name="{x:Bind Title}" IsOn="{x:Bind IsChecked, Mode=TwoWay}" />
+                                            <controls:SettingsExpander.Items>
+                                                <controls:SettingsCard Header="{x:Bind SubSwitchTitle}" IsEnabled="{x:Bind IsChecked, Mode=OneWay}">
+                                                    <ToggleSwitch
+                                                        AutomationProperties.AutomationId="{x:Bind SubSwitchAutomationId}"
+                                                        AutomationProperties.Name="{x:Bind SubSwitchAccessibleName}"
+                                                        IsOn="{x:Bind IsSubSwitchOn, Mode=TwoWay}" />
+                                                </controls:SettingsCard>
+                                            </controls:SettingsExpander.Items>
+                                        </controls:SettingsExpander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </local:FeatureSettingTemplateSelector.ChecklistWithSubSwitch>
                 <local:FeatureSettingTemplateSelector.Choice>
                     <DataTemplate x:DataType="vm:ChoiceSettingViewModel">
                         <controls:SettingsCard Description="{x:Bind Description}" Header="{x:Bind Title}">
@@ -73,6 +112,16 @@
                         </controls:SettingsCard>
                     </DataTemplate>
                 </local:FeatureSettingTemplateSelector.Secret>
+                <local:FeatureSettingTemplateSelector.Toggle>
+                    <DataTemplate x:DataType="vm:ToggleSettingViewModel">
+                        <controls:SettingsCard Description="{x:Bind Description}" Header="{x:Bind Title}">
+                            <ToggleSwitch
+                                AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                                AutomationProperties.Name="{x:Bind Title}"
+                                IsOn="{x:Bind IsOn, Mode=TwoWay}" />
+                        </controls:SettingsCard>
+                    </DataTemplate>
+                </local:FeatureSettingTemplateSelector.Toggle>
             </local:FeatureSettingTemplateSelector>
         </Grid.Resources>
 
@@ -264,8 +313,8 @@
                                 AutomationProperties.AutomationId="LayoutComboBox"
                                 AutomationProperties.Name="When the search is empty"
                                 SelectedIndex="{x:Bind ViewModel.LayoutIndex, Mode=TwoWay}">
-                                <ComboBoxItem x:Uid="Settings_LayoutExpanded" Content="Show all results" />
-                                <ComboBoxItem x:Uid="Settings_LayoutCollapsed" Content="Show only the search bar" />
+                                <ComboBoxItem x:Uid="Settings_LayoutExpanded" AutomationProperties.AutomationId="Layout_Expanded" Content="Show all results" />
+                                <ComboBoxItem x:Uid="Settings_LayoutCollapsed" AutomationProperties.AutomationId="Layout_Collapsed" Content="Show only the search bar" />
                             </ComboBox>
                         </controls:SettingsCard>
 
@@ -282,9 +331,9 @@
                                 AutomationProperties.AutomationId="ResultSizeComboBox"
                                 AutomationProperties.Name="Search result size"
                                 SelectedIndex="{x:Bind ViewModel.ResultSizeIndex, Mode=TwoWay}">
-                                <ComboBoxItem x:Uid="Settings_ResultSizeSmall" Content="Small" />
-                                <ComboBoxItem x:Uid="Settings_ResultSizeMedium" Content="Medium" />
-                                <ComboBoxItem x:Uid="Settings_ResultSizeLarge" Content="Large" />
+                                <ComboBoxItem x:Uid="Settings_ResultSizeSmall" AutomationProperties.AutomationId="ResultSize_Small" Content="Small" />
+                                <ComboBoxItem x:Uid="Settings_ResultSizeMedium" AutomationProperties.AutomationId="ResultSize_Medium" Content="Medium" />
+                                <ComboBoxItem x:Uid="Settings_ResultSizeLarge" AutomationProperties.AutomationId="ResultSize_Large" Content="Large" />
                             </ComboBox>
                         </controls:SettingsCard>
 
@@ -314,9 +363,9 @@
                                 AutomationProperties.AutomationId="FuzzyComboBox"
                                 AutomationProperties.Name="Fuzzy matches"
                                 SelectedIndex="{x:Bind ViewModel.FuzzyMatchingIndex, Mode=TwoWay}">
-                                <ComboBoxItem x:Uid="Settings_FuzzyOff" Content="Off" />
-                                <ComboBoxItem x:Uid="Settings_FuzzyStrict" Content="Strict" />
-                                <ComboBoxItem x:Uid="Settings_FuzzyLoose" Content="Loose" />
+                                <ComboBoxItem x:Uid="Settings_FuzzyOff" AutomationProperties.AutomationId="Fuzzy_Off" Content="Off" />
+                                <ComboBoxItem x:Uid="Settings_FuzzyStrict" AutomationProperties.AutomationId="Fuzzy_Strict" Content="Strict" />
+                                <ComboBoxItem x:Uid="Settings_FuzzyLoose" AutomationProperties.AutomationId="Fuzzy_Loose" Content="Loose" />
                             </ComboBox>
                         </controls:SettingsCard>
 

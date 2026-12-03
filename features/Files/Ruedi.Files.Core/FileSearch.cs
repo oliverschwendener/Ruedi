@@ -31,6 +31,12 @@ public static class FileSearch
 {
     public const string ProviderId = "files";
 
+    /// <summary>
+    /// The setting (in this feature's settings) that makes every main search suggest searching files for what was
+    /// typed (<see cref="SearchScope.QueryTitle"/>). On by default.
+    /// </summary>
+    public const string QueryEntryKey = "queryEntry";
+
     /// <summary>How many files and folders a search shows at most: enough to scroll, few enough to stay fast.</summary>
     public const int MaxResults = 40;
 

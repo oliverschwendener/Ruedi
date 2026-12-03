@@ -4,6 +4,7 @@ using System.Diagnostics;
 using Ruedi.Core.Actions;
 using Ruedi.Core.Imaging;
 using Ruedi.Core.Search;
+using Ruedi.Core.Settings;
 using Ruedi.Files.Core;
 using Ruedi.Platform;
 
@@ -11,7 +12,8 @@ namespace Ruedi.Files;
 
 /// <summary>
 /// Files and folders from the Windows Search index (what File Explorer's search box finds), in a search of their own
-/// (<see cref="SearchScope"/>): the main search lists "Search files and folders", which opens it. Only indexed
+/// (<see cref="SearchScope"/>): the main search lists "Search files and folders", which opens it, and (unless turned
+/// off) "Search files and folders for “…”" for whatever is typed, which opens it with that text. Only indexed
 /// locations are found (Settings → Privacy & security → Searching Windows decides which).
 /// </summary>
 public sealed class FilesProvider : ISearchProvider, IDisposable
@@ -24,6 +26,26 @@ public sealed class FilesProvider : ISearchProvider, IDisposable
     private const string ScopeIconKey = "<explorer>";
 
     private readonly StaWorker _sta = new("Ruedi.FileIcons");
+    private readonly FeatureSettings _settings;
+    private readonly ToggleSetting _queryEntry;
+
+    /// <param name="settings">This feature's settings (<see cref="FileSearch.ProviderId"/>): whether every main search suggests a file search.</param>
+    public FilesProvider(FeatureSettings settings)
+    {
+        _settings = settings;
+        _queryEntry = new ToggleSetting(
+            FileSearch.QueryEntryKey,
+            Strings.Get("Setting_QueryEntry"),
+            Strings.Get("Setting_QueryEntryDescription"),
+            DefaultValue: true);
+        _settings.Changed += (_, key) =>
+        {
+            if (key == _queryEntry.Key)
+            {
+                ResultsChanged?.Invoke(this, EventArgs.Empty); // the main search's entries follow
+            }
+        };
+    }
 
     public string Id => FileSearch.ProviderId;
 
@@ -41,14 +63,17 @@ public sealed class FilesProvider : ISearchProvider, IDisposable
             Strings.Get("Scope_Title"),
             Strings.Get("Scope_Placeholder"),
             TitleKeywordSearch.ParseKeywords(Strings.Get("Scope_Keywords")),
-            ScopeIconKey),
+            ScopeIconKey,
+            QueryTitle: _settings.IsOn(_queryEntry) ? Strings.Get("Scope_QueryTitle") : null),
     ];
+
+    public IReadOnlyList<FeatureSetting> Settings => [_queryEntry];
 
     // A query costs a round trip to the Windows Search service: wait for a pause in typing.
     public TimeSpan QueryDelay => TimeSpan.FromMilliseconds(150);
 
-    // The index changes all the time; every search asks it anew.
-    public event EventHandler? ResultsChanged { add { } remove { } }
+    // The index changes all the time; every search asks it anew. Raised only when the main search's entries change.
+    public event EventHandler? ResultsChanged;
 
     public Task<IReadOnlyList<SearchResult>> QueryAsync(string query, CancellationToken cancellationToken)
     {

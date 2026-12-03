@@ -86,6 +86,33 @@ public sealed class FeatureSettings
         OnChanged(key);
     }
 
+    /// <summary>Whether a <see cref="ToggleSetting"/> is on: what the user chose, else its default.</summary>
+    public bool IsOn(ToggleSetting setting)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+        return GetBool(setting.Key, setting.DefaultValue);
+    }
+
+    /// <summary>Switches a <see cref="ToggleSetting"/>; the default isn't stored, so a changed default reaches users who never chose.</summary>
+    public void SetOn(ToggleSetting setting, bool value)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+        if (IsOn(setting) == value)
+        {
+            return;
+        }
+
+        if (value == setting.DefaultValue)
+        {
+            _values.Remove(setting.Key);
+            OnChanged(setting.Key);
+        }
+        else
+        {
+            SetBool(setting.Key, value);
+        }
+    }
+
     /// <summary>Whether <paramref name="option"/> of a <see cref="ChecklistSetting"/> is checked.</summary>
     public bool IsChecked(ChecklistSetting setting, string option) =>
         !GetList(setting.Key).Contains(option, StringComparer.Ordinal);
@@ -94,6 +121,38 @@ public sealed class FeatureSettings
     {
         var otherUnchecked = GetList(setting.Key).Where(v => v != option);
         SetList(setting.Key, isChecked ? otherUnchecked : otherUnchecked.Append(option));
+    }
+
+    /// <summary>
+    /// Whether the <see cref="ChecklistSetting.SubSwitch"/> of <paramref name="option"/> is on: what the user chose,
+    /// else its default. Whether the option itself is checked is asked separately (<see cref="IsChecked"/>).
+    /// </summary>
+    public bool IsSubSwitchOn(ChecklistSetting setting, string option) => SubSwitchOn(setting).Contains(option, StringComparer.Ordinal);
+
+    public void SetSubSwitchOn(ChecklistSetting setting, string option, bool isOn)
+    {
+        var on = SubSwitchOn(setting);
+        if (on.Contains(option, StringComparer.Ordinal) == isOn)
+        {
+            return;
+        }
+
+        var key = setting.SubSwitch!.Key;
+        var others = on.Where(o => o != option);
+        // Stored as a list even when empty: a missing list means "the default", an empty one "on for none".
+        _values[key] = new JsonArray([.. (isOn ? others.Append(option) : others).Select(static v => (JsonNode?)JsonValue.Create(v))]);
+        OnChanged(key);
+    }
+
+    private IReadOnlyList<string> SubSwitchOn(ChecklistSetting setting)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+        if (setting.SubSwitch is not { } sub)
+        {
+            throw new ArgumentException($"{setting.Key} has no sub switch", nameof(setting));
+        }
+
+        return _values[sub.Key] is JsonArray ? GetList(sub.Key) : sub.OnByDefault;
     }
 
     /// <summary>
@@ -221,7 +280,24 @@ public abstract record FeatureSetting(string Key, string Title, string Descripti
 /// A list of options the user checks or unchecks, e.g. which browsers to read. Every option is checked unless the
 /// user unchecked it: the setting stores the unchecked options, so an option added later starts out checked.
 /// </summary>
-public sealed record ChecklistSetting(string Key, string Title, string Description, IReadOnlyList<SettingOption> Options)
+/// <param name="SubSwitch">A second switch under every option (null for none), e.g. per search engine "Suggest in main search".</param>
+public sealed record ChecklistSetting(
+    string Key, string Title, string Description, IReadOnlyList<SettingOption> Options, ChecklistSubSwitch? SubSwitch = null)
+    : FeatureSetting(Key, Title, Description);
+
+/// <summary>
+/// A second switch under each option of a <see cref="ChecklistSetting"/>, about that option: shown below it, greyed
+/// out while the option is unchecked. Unlike the options, it's off unless turned on: it stores the options it's on
+/// for, and until the user switches any, it's on for <see cref="OnByDefault"/> only.
+/// </summary>
+/// <param name="Key">Where the options it's on for are stored; not the checklist's own key.</param>
+/// <param name="Title">The switch's label under every option, e.g. "Suggest in main search". Localized.</param>
+/// <param name="OnByDefault">The options it's on for until the user switches any.</param>
+public sealed record ChecklistSubSwitch(string Key, string Title, IReadOnlyList<string> OnByDefault);
+
+/// <summary>Something the user turns on or off, shown as a switch; read with <see cref="FeatureSettings.IsOn"/>.</summary>
+/// <param name="DefaultValue">Whether it's on until the user switches it.</param>
+public sealed record ToggleSetting(string Key, string Title, string Description, bool DefaultValue)
     : FeatureSetting(Key, Title, Description);
 
 /// <summary>One option out of several, e.g. what bookmarks show as their icon.</summary>

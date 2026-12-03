@@ -8,9 +8,11 @@
   <data name="Description" xml:space="preserve"><value>Sucht im Web mit Google, DuckDuckGo oder Brave Search, jeweils in einer eigenen Suche mit den Vorschlägen der Suchmaschine: Wählen Sie im Launcher zum Beispiel „Google durchsuchen“</value></data>
   <data name="Scope_Title" xml:space="preserve"><value>{0} durchsuchen</value></data>
   <data name="Scope_Keywords" xml:space="preserve"><value>Web, Internet, Websuche, Suchmaschine, online, Browser</value></data>
+  <data name="Scope_QueryTitle" xml:space="preserve"><value>{0} nach „{1}“ durchsuchen</value></data>
   <data name="SearchWith" xml:space="preserve"><value>Mit {0} suchen</value></data>
   <data name="Action_Open" xml:space="preserve"><value>Im Browser suchen</value></data>
   <data name="Action_CopyUrl" xml:space="preserve"><value>Suchlink kopieren</value></data>
   <data name="Setting_Engines" xml:space="preserve"><value>Suchmaschinen</value></data>
-  <data name="Setting_EnginesDescription" xml:space="preserve"><value>Jede eingeschaltete Suchmaschine erhält einen eigenen Eintrag im Launcher. Darin wird, was Sie eingeben, für Vorschläge an diese Suchmaschine gesendet.</value></data>
+  <data name="Setting_EnginesDescription" xml:space="preserve"><value>Jede eingeschaltete Suchmaschine erhält einen eigenen Eintrag im Launcher. Darin wird, was Sie eingeben, für Vorschläge an diese Suchmaschine gesendet. Vorgeschlagene Suchmaschinen erscheinen zudem am Ende jeder Suche, als „Google nach … durchsuchen“.</value></data>
+  <data name="Setting_Suggest" xml:space="preserve"><value>In der Hauptsuche vorschlagen</value></data>
 </root>

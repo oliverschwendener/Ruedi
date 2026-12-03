@@ -43,6 +43,13 @@ public sealed record SearchResult(string ProviderId, string LocalId, string Titl
     /// </summary>
     public bool IsNotice { get; init; }
 
+    /// <summary>
+    /// A shortcut offered on every search rather than a match (a scope's query entry, see
+    /// <see cref="SearchScope.QueryTitle"/>): it shows after everything that matched, also after matches with no
+    /// score of their own (found only by a keyword), and doesn't count when its section is ranked.
+    /// </summary>
+    public bool IsFallback { get; init; }
+
     /// <summary>Whether the user can make it a favorite; not for results that only exist for one query.</summary>
     public bool CanBeFavorite { get; init; } = true;
 

@@ -82,7 +82,18 @@ public class WebSearchTests
         Assert.Equal("Search DuckDuckGo", scope.Placeholder);
         Assert.Equal(["duckduckgo", "ddg", "web", "internet"], scope.Keywords);
         Assert.Equal("duckduckgo", scope.IconKey);
+        Assert.Null(scope.QueryTitle); // not suggested in the main search
     }
+
+    [Fact]
+    public void SuggestedEngine_GetsAQueryTitle_WithItsNameIn_AndRoomForWhatWasTyped()
+    {
+        var scope = WebSearchResults.ScopeFor(SearchEngine.Brave, "Search {0}", [], "Search {0} for “{1}”");
+        Assert.Equal("Search Brave Search for “{0}”", scope.QueryTitle);
+    }
+
+    [Fact]
+    public void OnlyGoogle_IsSuggestedByDefault() => Assert.Equal(["google"], WebSearchResults.SuggestedByDefault);
 
     // ----- Results inside an engine -----
 

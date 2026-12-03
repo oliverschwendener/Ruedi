@@ -108,12 +108,27 @@ public static class WebSearchResults
     /// <summary>The local ID of the result that searches for exactly what was typed.</summary>
     public const string TypedQueryId = "<query>";
 
+    /// <summary>
+    /// The setting (a sub switch of the engines' checklist) of engines whose search every main search suggests for
+    /// what was typed (<see cref="SearchScope.QueryTitle"/>). Off unless turned on, except for <see cref="SuggestedByDefault"/>.
+    /// </summary>
+    public const string SuggestedEnginesKey = "suggestedEngines";
+
+    /// <summary>The engines suggested until the user switches any: Google only, so the main search ends with one web item.</summary>
+    public static readonly IReadOnlyList<string> SuggestedByDefault = [SearchEngine.Google.Id];
+
     /// <param name="title">"Search {0}", localized: the entry's title and the placeholder.</param>
     /// <param name="keywords">Words every engine's entry is found by ("web", "internet"), localized.</param>
-    public static SearchScope ScopeFor(SearchEngine engine, string title, IReadOnlyList<string> keywords)
+    /// <param name="queryTitle">
+    /// "Search {0} for “{1}”", localized ({0} the engine, {1} what was typed), when every main search suggests this
+    /// engine; null when it doesn't.
+    /// </param>
+    public static SearchScope ScopeFor(SearchEngine engine, string title, IReadOnlyList<string> keywords, string? queryTitle = null)
     {
         var text = string.Format(CultureInfo.CurrentCulture, title, engine.Name);
-        return new SearchScope(engine.Id, engine.Name, text, text, [.. engine.Keywords, .. keywords], IconKeyFor(engine));
+        // The scope's query title takes what was typed as {0}: the engine goes in now, {0} stays for the query.
+        var query = queryTitle is null ? null : string.Format(CultureInfo.CurrentCulture, queryTitle, engine.Name, "{0}");
+        return new SearchScope(engine.Id, engine.Name, text, text, [.. engine.Keywords, .. keywords], IconKeyFor(engine), QueryTitle: query);
     }
 
     /// <summary>
