@@ -26,14 +26,17 @@ $tables = Get-ChildItem (Join-Path $RepoRoot 'src'), (Join-Path $RepoRoot 'featu
 
 foreach ($table in $tables) {
     $rows = Get-Content $table.FullName -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith('#') }
-    foreach ($lang in @(@{ Folder = 'en-US'; Col = 1 }, @{ Folder = 'de'; Col = 2 })) {
+    # de-CH is the German column in Swiss spelling (ss for ß), so Swiss Windows doesn't fall back to de.
+    foreach ($lang in @(@{ Folder = 'en-US'; Col = 1 }, @{ Folder = 'de'; Col = 2 }, @{ Folder = 'de-CH'; Col = 2; Swiss = $true })) {
         $sb = [System.Text.StringBuilder]::new($header)
         foreach ($row in $rows) {
             $parts = $row.Split('|')
             if ($parts.Count -ne 3) { throw "Bad row in $($table.FullName): $row" }
             $key = $parts[0]
             foreach ($t in $tokens.Keys) { $key = $key.Replace($t, $tokens[$t]) }
-            [void]$sb.AppendLine("  <data name=`"$(Esc $key)`" xml:space=`"preserve`"><value>$(Esc $parts[$lang.Col])</value></data>")
+            $value = $parts[$lang.Col]
+            if ($lang.Swiss) { $value = $value.Replace('ß', 'ss').Replace('ẞ', 'SS') }
+            [void]$sb.AppendLine("  <data name=`"$(Esc $key)`" xml:space=`"preserve`"><value>$(Esc $value)</value></data>")
         }
         [void]$sb.AppendLine('</root>')
         $dir = Join-Path $table.DirectoryName "Strings\$($lang.Folder)"
