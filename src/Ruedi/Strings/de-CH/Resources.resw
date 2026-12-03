@@ -139,6 +139,11 @@
   <data name="Key_Down" xml:space="preserve"><value>↓</value></data>
   <data name="Key_Left" xml:space="preserve"><value>←</value></data>
   <data name="Key_Right" xml:space="preserve"><value>→</value></data>
+  <data name="Settings_LayoutCard.Header" xml:space="preserve"><value>Bei leerer Suche</value></data>
+  <data name="Settings_LayoutCard.Description" xml:space="preserve"><value>Alle Ergebnisse anzeigen oder nur die Suchleiste, bis Sie etwas eingeben oder die Pfeiltaste nach unten drücken</value></data>
+  <data name="Settings_LayoutCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Bei leerer Suche</value></data>
+  <data name="Settings_LayoutExpanded.Content" xml:space="preserve"><value>Alle Ergebnisse anzeigen</value></data>
+  <data name="Settings_LayoutCollapsed.Content" xml:space="preserve"><value>Nur die Suchleiste anzeigen</value></data>
   <data name="Settings_ResultSizeCard.Header" xml:space="preserve"><value>Grösse der Suchergebnisse</value></data>
   <data name="Settings_ResultSizeCard.Description" xml:space="preserve"><value>Wie gross die Zeilen und Symbole in der Ergebnisliste sind</value></data>
   <data name="Settings_ResultSizeCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Grösse der Suchergebnisse</value></data>
