@@ -29,6 +29,11 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $project = Join-Path $repo 'src\Ruedi'
 
+# German UI text as the app shows it: Swiss Windows (de-CH) gets Swiss spelling, ss for ß.
+function German([string]$text) {
+    if ((Get-UICulture).Name -eq 'de-CH') { $text.Replace('ß', 'ss') } else { $text }
+}
+
 # ----- Result tracking -----------------------------------------------------------------------------
 
 $script:results = [System.Collections.Generic.List[object]]::new()
@@ -220,7 +225,7 @@ try {
             $null = Ui @('invoke', $showAgain, '-w', "$sh")
             Start-Sleep -Milliseconds 800
             Check '"Show again" on the settings page shows it again' ((-not (HiddenIds | Where-Object { $_ -match 'powershell\.exe$' })) -and (PowerShellListed))
-            $closeTitle = if ((Get-UICulture).Name -like 'de*') { 'Schließen' } else { 'Close' }
+            $closeTitle = if ((Get-UICulture).Name -like 'de*') { German 'Schließen' } else { 'Close' }
             $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
             Start-Sleep -Seconds 1
         }
@@ -320,7 +325,7 @@ try {
         $sh = SettingsHwnd
         Check 'The notice''s button opens the key field in the settings' ($sh -and [bool](Find $sh 'DeepL' | Where-Object { $_.type -eq 'Edit' -or $_.type -eq 'Text' })) "settings window: $sh"
         if ($sh) {
-            $closeTitle = if ($german) { 'Schließen' } else { 'Close' }
+            $closeTitle = if ($german) { German 'Schließen' } else { 'Close' }
             $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
             Start-Sleep -Seconds 1
         }
@@ -470,7 +475,7 @@ try {
     if ($sh) {
         # Result size: saved, and back to what it was.
         function ResultSize { $v = (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).resultSize; if ($v) { $v } else { 'Small' } }
-        $sizeTitles = if ((Get-UICulture).Name -like 'de*') { @{ Small = 'Klein'; Medium = 'Mittel'; Large = 'Groß' } } else { @{ Small = 'Small'; Medium = 'Medium'; Large = 'Large' } }
+        $sizeTitles = if ((Get-UICulture).Name -like 'de*') { @{ Small = 'Klein'; Medium = 'Mittel'; Large = (German 'Groß') } } else { @{ Small = 'Small'; Medium = 'Medium'; Large = 'Large' } }
         $sizeBefore = ResultSize
         $sizeOther = if ($sizeBefore -eq 'Large') { 'Small' } else { 'Large' }
         function ChooseSize([string]$size) {
@@ -567,7 +572,7 @@ try {
         $lh = ShowLauncher
         Keys $lh 'ctrl+vk=0xBC'
         Start-Sleep -Seconds 1
-        $closeTitle = if ((Get-UICulture).Name -like 'de*') { 'Schließen' } else { 'Close' }
+        $closeTitle = if ((Get-UICulture).Name -like 'de*') { German 'Schließen' } else { 'Close' }
         $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
         Start-Sleep -Seconds 1
         Check 'Closing the settings window hides the launcher behind it' ((-not (SettingsHwnd)) -and (-not (LauncherHwnd)) -and (Alive))
@@ -629,7 +634,7 @@ try {
     $sh = SettingsHwnd
     Check 'The "Open Ruedi settings" command opens the settings window' ([bool]$sh)
     if ($sh) {
-        $closeTitle = if ($german) { 'Schließen' } else { 'Close' }
+        $closeTitle = if ($german) { German 'Schließen' } else { 'Close' }
         $null = Ui @('invoke', $closeTitle, '--type', 'Button', '-w', "$sh")
         Start-Sleep -Seconds 1
     }

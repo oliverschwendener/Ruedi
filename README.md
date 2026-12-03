@@ -229,7 +229,8 @@ folder, its two lines in `App.xaml.cs` and `Ruedi.csproj`, and its three project
 - **Localization:** every project with strings has a `Strings.txt` (key|English|German): the app (launcher, settings, tray;
   XAML uses `x:Uid`, code uses `Loc`) and each feature (section title, action titles; read with `FeatureStrings`, which finds
   them in the app's resources.pri under `<AssemblyName>/Resources`). `tools/Update-Strings.ps1` generates
-  `Strings/<lang>/Resources.resw` next to each, so the languages never drift apart. To add a language, add a column and a
+  `Strings/<lang>/Resources.resw` next to each, so the languages never drift apart. `de-CH` is generated from the German
+  column in Swiss spelling (ss for ß), so Swiss Windows gets Swiss Standard German. To add a language, add a column and a
   folder entry in the script.
 
 ## Search ranking

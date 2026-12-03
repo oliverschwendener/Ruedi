@@ -9,7 +9,17 @@ namespace Ruedi.Tests;
 /// </summary>
 public partial class StringTableTests
 {
-    private static readonly (string Folder, int Column)[] Languages = [("en-US", 1), ("de", 2)];
+    /// <summary>Each generated folder, the table column it comes from, and how that column is spelled there.</summary>
+    private static readonly (string Folder, int Column, Func<string, string> Spell)[] Languages =
+    [
+        ("en-US", 1, static text => text),
+        ("de", 2, static text => text),
+        ("de-CH", 2, SwissSpelling),
+    ];
+
+    /// <summary>Swiss Standard German has no ß: "Schließen" → "Schliessen".</summary>
+    private static string SwissSpelling(string text) =>
+        text.Replace("ß", "ss", StringComparison.Ordinal).Replace("ẞ", "SS", StringComparison.Ordinal);
 
     /// <summary>Key shorthands of Update-Strings.ps1 for x:Uid attached properties.</summary>
     private static readonly (string Token, string Expansion)[] KeyTokens =
@@ -63,12 +73,12 @@ public partial class StringTableTests
     public void GeneratedResw_MatchesTheTable(string table)
     {
         var rows = Rows(table).Where(row => row.Length == 3).ToList();
-        foreach (var (folder, column) in Languages)
+        foreach (var (folder, column, spell) in Languages)
         {
             var resw = Path.Combine(Path.GetDirectoryName(Path.Combine(RepositoryFiles.Root, table))!, "Strings", folder, "Resources.resw");
             Assert.True(File.Exists(resw), $"{RepositoryFiles.Relative(resw)} is missing: run tools/Update-Strings.ps1");
 
-            var expected = rows.Select(row => (Key: ExpandKey(row[0]), Value: row[column])).ToList();
+            var expected = rows.Select(row => (Key: ExpandKey(row[0]), Value: spell(row[column]))).ToList();
             var actual = XDocument.Load(resw).Root!.Elements("data")
                 .Select(data => (Key: (string?)data.Attribute("name") ?? "", Value: (string?)data.Element("value") ?? ""))
                 .ToList();
