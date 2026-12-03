@@ -27,6 +27,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         ThemeIndex = (int)settings.Theme;
         BackdropIndex = (int)settings.Backdrop;
         ResultSizeIndex = (int)settings.ResultSize;
+        LayoutIndex = (int)settings.Layout;
         HighlightMatches = settings.HighlightMatches;
         FuzzyMatchingIndex = (int)settings.FuzzyMatching;
         StartupDescription = Loc.Get("Startup_Description");
@@ -293,6 +294,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (value is >= 0 and <= 2)
         {
             _settings.SetResultSize((ResultSize)value);
+        }
+    }
+
+    /// <summary>0 = expanded, 1 = collapsed (matches <see cref="LauncherLayout"/>).</summary>
+    [ObservableProperty]
+    public partial int LayoutIndex { get; set; }
+
+    partial void OnLayoutIndexChanged(int value)
+    {
+        if (value is >= 0 and <= 1)
+        {
+            _settings.SetLayout((LauncherLayout)value);
         }
     }
 

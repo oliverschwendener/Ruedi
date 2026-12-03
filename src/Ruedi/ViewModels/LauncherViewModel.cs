@@ -60,6 +60,9 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
         // Highlighting turned on or off: the open launcher's rows follow (it stays open behind the settings window).
         settings.AppearanceChanged += (_, _) => _aggregator.Recompose();
 
+        // The layout changed: the open launcher collapses or expands right away.
+        settings.AppearanceChanged += (_, _) => UpdateCollapsed();
+
         // Fuzzy matching changed: sources filter on their own, so they're asked again.
         settings.MatchingChanged += (_, _) => _aggregator.Search(Query);
 
@@ -82,6 +85,7 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
         Actions = [];
         SelectedActionIndex = -1;
         ActionPanelTitle = string.Empty;
+        UpdateCollapsed();
 
         _statusTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _statusTimer.Interval = StatusDuration;
@@ -227,7 +231,41 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
         : Loc.Format("Status_ResultCount", Results.Count));
 
     public Visibility EmptyStateVisibility =>
-        Results.Count == 0 && !IsLoading && !IsEditorLayout ? Visibility.Visible : Visibility.Collapsed;
+        Results.Count == 0 && !IsLoading && !IsEditorLayout && !IsCollapsed ? Visibility.Visible : Visibility.Collapsed;
+
+    // ----- Collapsed to the search bar (LauncherLayout.Collapsed, while nothing is typed) -----
+
+    // The user pressed ↓ in the collapsed launcher: the list shows until the query changes or the launcher closes.
+    private bool _expandedByUser;
+
+    /// <summary>Only the search bar shows (<see cref="LauncherCollapse.IsCollapsed"/>); the window shrinks to it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResultsVisibility), nameof(ExpandedVisibility), nameof(EmptyStateVisibility))]
+    public partial bool IsCollapsed { get; private set; }
+
+    /// <summary>The result list: not in the text editor layout (it has its own), nor while collapsed.</summary>
+    public Visibility ResultsVisibility => IsEditorLayout || IsCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Everything below the search bar (the divider, the footer): hidden while collapsed.</summary>
+    public Visibility ExpandedVisibility => IsCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>↓ in the collapsed launcher: shows the list with the top result selected.</summary>
+    public void Expand()
+    {
+        _expandedByUser = true;
+        UpdateCollapsed();
+        SelectFirst();
+    }
+
+    /// <summary>The launcher closed: next time it opens collapsed again (if the layout says so).</summary>
+    public void ResetExpansion()
+    {
+        _expandedByUser = false;
+        UpdateCollapsed();
+    }
+
+    private void UpdateCollapsed() =>
+        IsCollapsed = LauncherCollapse.IsCollapsed(_settings.Layout, Query, Scope is not null, IsActionPanelOpen, _expandedByUser);
 
     public string EmptyStateText =>
         string.IsNullOrWhiteSpace(Query) ? Loc.Get(Scope is null ? "Empty_NothingFound" : "Empty_TypeToSearch")
@@ -242,8 +280,10 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
         nameof(SearchPlaceholder), nameof(EscapeHintText), nameof(EmptyStateText),
         nameof(HasScopeChoice), nameof(ScopeChoiceVisibility), nameof(SettingsHintVisibility), nameof(MainChoiceTitle),
         nameof(SearchIconSlotVisibility), nameof(IsEditorLayout), nameof(EditorVisibility), nameof(ListVisibility),
-        nameof(EmptyStateVisibility), nameof(PrimaryActionKey))]
+        nameof(EmptyStateVisibility), nameof(PrimaryActionKey), nameof(ResultsVisibility))]
     public partial SearchScope? Scope { get; private set; }
+
+    partial void OnScopeChanged(SearchScope? value) => UpdateCollapsed();
 
     public bool IsInScope => Scope is not null;
 
@@ -369,7 +409,13 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
     public ResultItem? SelectedItem =>
         SelectedIndex >= 0 && SelectedIndex < Results.Count ? Results[SelectedIndex] : null;
 
-    partial void OnQueryChanged(string value) => _aggregator.Search(value);
+    partial void OnQueryChanged(string value)
+    {
+        // Typing (or clearing what was typed) undoes ↓: an empty query collapses again.
+        _expandedByUser = false;
+        UpdateCollapsed();
+        _aggregator.Search(value);
+    }
 
     public void MoveSelection(int delta)
     {
@@ -419,6 +465,8 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial bool IsActionPanelOpen { get; private set; }
+
+    partial void OnIsActionPanelOpenChanged(bool value) => UpdateCollapsed();
 
     /// <summary>The result the open panel acts on (fixed while the panel is open).</summary>
     public ResultItem? ActionTarget { get; private set; }

@@ -135,6 +135,11 @@ Key_Up|↑|↑
 Key_Down|↓|↓
 Key_Left|←|←
 Key_Right|→|→
+Settings_LayoutCard.Header|When the search is empty|Bei leerer Suche
+Settings_LayoutCard.Description|Show all results, or only the search bar until you type or press the down arrow|Alle Ergebnisse anzeigen oder nur die Suchleiste, bis Sie etwas eingeben oder die Pfeiltaste nach unten drücken
+Settings_LayoutCombo.$A|When the search is empty|Bei leerer Suche
+Settings_LayoutExpanded.Content|Show all results|Alle Ergebnisse anzeigen
+Settings_LayoutCollapsed.Content|Show only the search bar|Nur die Suchleiste anzeigen
 Settings_ResultSizeCard.Header|Search result size|Größe der Suchergebnisse
 Settings_ResultSizeCard.Description|How large the rows and icons in the result list are|Wie groß die Zeilen und Symbole in der Ergebnisliste sind
 Settings_ResultSizeCombo.$A|Search result size|Größe der Suchergebnisse

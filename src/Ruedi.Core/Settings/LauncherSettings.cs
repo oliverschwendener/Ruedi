@@ -21,6 +21,12 @@ public sealed class LauncherSettings
     public ResultSize ResultSize { get; set; } = ResultSize.Small;
 
     /// <summary>
+    /// What the launcher shows while nothing is typed: the result list (expanded, the default, also for a settings file
+    /// from before the setting existed) or only the search bar (collapsed, see <see cref="LauncherCollapse"/>).
+    /// </summary>
+    public LauncherLayout Layout { get; set; } = LauncherLayout.Expanded;
+
+    /// <summary>
     /// Whether the result list highlights the letters that matched the query. On by default, also for a settings file
     /// from before the setting existed. The keyword a result was found by shows either way.
     /// </summary>
@@ -64,6 +70,7 @@ public sealed class LauncherSettings
         Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme;
         Backdrop = Enum.IsDefined(Backdrop) ? Backdrop : defaults.Backdrop;
         ResultSize = Enum.IsDefined(ResultSize) ? ResultSize : defaults.ResultSize;
+        Layout = Enum.IsDefined(Layout) ? Layout : defaults.Layout;
         FuzzyMatching = Enum.IsDefined(FuzzyMatching) ? FuzzyMatching : defaults.FuzzyMatching;
         return this;
     }
@@ -140,6 +147,32 @@ public enum ResultSize
     Small,
     Medium,
     Large,
+}
+
+/// <summary>What the launcher shows while nothing is typed (<see cref="LauncherSettings.Layout"/>).</summary>
+public enum LauncherLayout
+{
+    /// <summary>The result list: favorites and everything else, as when searching.</summary>
+    Expanded,
+
+    /// <summary>Only the search bar; the window grows to show results once something is typed (or ↓ is pressed).</summary>
+    Collapsed,
+}
+
+/// <summary>When the launcher shows only its search bar.</summary>
+public static class LauncherCollapse
+{
+    /// <summary>
+    /// Whether the launcher is collapsed to its search bar: only with the collapsed layout, in the main search with
+    /// nothing typed, and until the user asks for the list (↓). A scope, its text editor and the action panel show
+    /// content before anything is typed, so they're always expanded.
+    /// </summary>
+    public static bool IsCollapsed(LauncherLayout layout, string query, bool inScope, bool actionPanelOpen, bool expandedByUser) =>
+        layout == LauncherLayout.Collapsed
+        && string.IsNullOrWhiteSpace(query)
+        && !inScope
+        && !actionPanelOpen
+        && !expandedByUser;
 }
 
 /// <summary>A row of the result list in logical pixels, for one <see cref="ResultSize"/>.</summary>

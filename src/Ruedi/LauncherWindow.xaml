@@ -146,10 +146,12 @@
             </TextBox>
         </Grid>
 
+        <!-- Collapsed to the search bar (LauncherLayout.Collapsed): the divider, list and footer go, the window shrinks. -->
         <Rectangle
             Grid.Row="1"
             Height="1"
-            Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+            Visibility="{x:Bind ViewModel.ExpandedVisibility, Mode=OneWay}" />
 
         <!-- Results -->
         <ListView
@@ -165,7 +167,7 @@
             SelectedIndex="{x:Bind ViewModel.SelectedIndex, Mode=TwoWay}"
             SelectionChanged="ResultsList_SelectionChanged"
             SelectionMode="Single"
-            Visibility="{x:Bind ViewModel.ListVisibility, Mode=OneWay}">
+            Visibility="{x:Bind ViewModel.ResultsVisibility, Mode=OneWay}">
             <!--
                 No item animations: the list is rebuilt on every keystroke, and WinUI's default entrance/content
                 transitions would fade the whole list in each time (visible flicker while typing).
@@ -478,7 +480,8 @@
             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0"
             ColumnDefinitions="*,Auto"
-            ColumnSpacing="16">
+            ColumnSpacing="16"
+            Visibility="{x:Bind ViewModel.ExpandedVisibility, Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <!-- Decorative: the status text next to them says what happened. -->
                 <FontIcon

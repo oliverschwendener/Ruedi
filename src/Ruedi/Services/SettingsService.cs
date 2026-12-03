@@ -183,6 +183,21 @@ internal sealed class SettingsService
         AppearanceChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    public LauncherLayout Layout => _settings.Layout;
+
+    /// <summary>Collapses or expands the launcher while nothing is typed; the open launcher follows right away.</summary>
+    public void SetLayout(LauncherLayout layout)
+    {
+        if (_settings.Layout == layout)
+        {
+            return;
+        }
+
+        _settings.Layout = layout;
+        _store.TrySave(_settings);
+        AppearanceChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public bool HighlightMatches => _settings.HighlightMatches;
 
     /// <summary>Turns highlighting the matching letters on or off; the open launcher follows right away.</summary>

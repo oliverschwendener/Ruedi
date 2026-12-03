@@ -34,6 +34,9 @@ public enum LauncherCommandKind
 
     /// <summary>Open the drop-down of the scope's other option (<see cref="LauncherActions.OpenOtherScopeChoice"/>).</summary>
     OpenOtherScopeChoice,
+
+    /// <summary>Show the result list while the launcher is collapsed to its search bar (<see cref="Settings.LauncherLayout.Collapsed"/>).</summary>
+    Expand,
 }
 
 /// <summary>Where the search box is, as far as keys are concerned.</summary>
@@ -41,8 +44,12 @@ public enum LauncherCommandKind
 /// <param name="QueryIsEmpty">Nothing typed: Backspace in a scope goes back, as in other launchers.</param>
 /// <param name="CanUndoHide">A result was just hidden and the launcher offers to undo that (Ctrl+Z).</param>
 /// <param name="ScopeChoices">How many options the scope has to pick (a source and a target language): Ctrl+L opens the main one, Ctrl+Shift+L another.</param>
+/// <param name="IsCollapsed">
+/// Only the search bar shows (<see cref="Settings.LauncherCollapse"/>): ↓ shows the list, and keys that act on a result
+/// do nothing, since no result is visible.
+/// </param>
 public readonly record struct SearchBoxState(
-    bool InScope = false, bool QueryIsEmpty = false, bool CanUndoHide = false, int ScopeChoices = 0);
+    bool InScope = false, bool QueryIsEmpty = false, bool CanUndoHide = false, int ScopeChoices = 0, bool IsCollapsed = false);
 
 /// <summary>
 /// What a key does in the launcher. Only <see cref="Move"/> carries a <see cref="Delta"/> and only <see cref="Run"/> an
@@ -114,6 +121,11 @@ public static class LauncherKeyMap
     public static LauncherCommand ForSearchBox(
         HotkeyGesture pressed, Func<IReadOnlyList<ResultAction>?> selectedActions, SearchBoxState state = default)
     {
+        if (state.IsCollapsed)
+        {
+            return ForCollapsed(pressed);
+        }
+
         if (pressed == LauncherActions.TogglePanel || IsContextMenuKey(pressed))
         {
             return LauncherCommand.Of(LauncherCommandKind.OpenActionPanel);
@@ -153,6 +165,27 @@ public static class LauncherKeyMap
                 selectedActions() is [var primary, ..] ? LauncherCommand.Run(primary) : LauncherCommand.Swallow,
             // A modified Enter without an action for this result (e.g. Alt+Enter on a Store app) must not open it.
             VkEnter => LauncherCommand.Swallow,
+            VkEscape => LauncherCommand.Of(LauncherCommandKind.HideLauncher),
+            VkComma when pressed.Modifiers.HasFlag(HotkeyModifiers.Control) => LauncherCommand.Of(LauncherCommandKind.OpenSettings),
+            _ => LauncherCommand.NotHandled,
+        };
+    }
+
+    /// <summary>
+    /// Key pressed in the search box while only it shows: ↓ and Page Down show the list; Enter, ↑, Page Up and the
+    /// action panel's keys do nothing (no result is visible to act on); Esc and Ctrl+, work as usual; the rest is typing.
+    /// </summary>
+    private static LauncherCommand ForCollapsed(HotkeyGesture pressed)
+    {
+        if (pressed == LauncherActions.TogglePanel || IsContextMenuKey(pressed))
+        {
+            return LauncherCommand.Swallow;
+        }
+
+        return pressed.VirtualKey switch
+        {
+            VkDown or VkPageDown when pressed.Modifiers == HotkeyModifiers.None => LauncherCommand.Of(LauncherCommandKind.Expand),
+            VkDown or VkPageDown or VkUp or VkPageUp or VkEnter => LauncherCommand.Swallow,
             VkEscape => LauncherCommand.Of(LauncherCommandKind.HideLauncher),
             VkComma when pressed.Modifiers.HasFlag(HotkeyModifiers.Control) => LauncherCommand.Of(LauncherCommandKind.OpenSettings),
             _ => LauncherCommand.NotHandled,

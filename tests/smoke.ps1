@@ -174,6 +174,11 @@ try {
         Check 'Ctrl+D adds a favorite' ([bool]($favs | Where-Object { $_ -match 'powershell\.exe$' }))
 
         SetQuery $lh ''
+        # With the collapsed layout (the user's setting), the empty launcher shows only the search bar: ↓ shows the list.
+        if ((Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).layout -eq 'Collapsed') {
+            Keys $lh 'down'
+            Start-Sleep -Milliseconds 700
+        }
         Check 'Empty search shows a Favorites section' (HasHeader $lh 'Favorites', 'Favoriten')
         # Every source's section has a header with the source's name, even when it is the only one.
         Check 'Empty search shows an Apps section' (HasHeader $lh 'Apps')
@@ -483,6 +488,44 @@ try {
         Check 'The result size is saved' ((ResultSize) -eq $sizeOther) "resultSize: $(ResultSize)"
         ChooseSize $sizeBefore
         Check 'The result size goes back' ((ResultSize) -eq $sizeBefore) "resultSize: $(ResultSize)"
+
+        # When the search is empty (layout): saved, and back to what it was (Expanded unless the file says otherwise).
+        function LauncherLayout { $v = (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).layout; if ($v) { $v } else { 'Expanded' } }
+        $layoutTitles = if ((Get-UICulture).Name -like 'de*') { @{ Expanded = 'Alle Ergebnisse anzeigen'; Collapsed = 'Nur die Suchleiste anzeigen' } } else { @{ Expanded = 'Show all results'; Collapsed = 'Show only the search bar' } }
+        $layoutBefore = LauncherLayout
+        $layoutOther = if ($layoutBefore -eq 'Collapsed') { 'Expanded' } else { 'Collapsed' }
+        function ChooseLayout([string]$layout) {
+            $null = Ui @('invoke', 'LayoutComboBox', '-w', "$sh")
+            Start-Sleep -Milliseconds 600
+            $null = Ui @('invoke', $layoutTitles[$layout], '--type', 'ListItem', '-w', "$sh")
+            Start-Sleep -Milliseconds 800
+        }
+        ChooseLayout $layoutOther
+        Check 'The layout is saved' ((LauncherLayout) -eq $layoutOther) "layout: $(LauncherLayout)"
+        if ($layoutOther -ne 'Collapsed') { ChooseLayout 'Collapsed' } # The user's own layout was collapsed.
+        if ((LauncherLayout) -eq 'Collapsed') {
+            # The launcher stays open behind the settings window and follows right away: only the search bar while
+            # nothing is typed, the whole window once something is, and ↓ shows the list too.
+            function LauncherHeight { (Windows '^Ruedi$' | Select-Object -First 1).height }
+            $lh = LauncherHwnd
+            $null = Ui @('focus', 'SearchBox', '-w', "$lh")
+            SetQuery $lh ''
+            $collapsedHeight = LauncherHeight
+            SetQuery $lh 'a'
+            $typedHeight = LauncherHeight
+            SetQuery $lh ''
+            $clearedHeight = LauncherHeight
+            Keys $lh 'down'
+            Start-Sleep -Milliseconds 700
+            $downHeight = LauncherHeight
+            $heights = "empty: $collapsedHeight, typed: $typedHeight, cleared: $clearedHeight, after ↓: $downHeight"
+            Check 'Collapsed, the empty launcher shows only the search bar' ($collapsedHeight -gt 0 -and $collapsedHeight -lt $typedHeight / 3) $heights
+            Check 'Collapsed, clearing the search collapses again' ($clearedHeight -eq $collapsedHeight) $heights
+            Check 'Collapsed, ↓ shows the list' ($downHeight -eq $typedHeight) $heights
+            SetQuery $lh ''
+        }
+        ChooseLayout $layoutBefore
+        Check 'The layout goes back' ((LauncherLayout) -eq $layoutBefore) "layout: $(LauncherLayout)"
 
         # Highlighting matches: saved, and back to what it was (on unless the file says false).
         function HighlightMatches { (Get-Content $settingsFile.FullName -Raw | ConvertFrom-Json).highlightMatches -ne $false }

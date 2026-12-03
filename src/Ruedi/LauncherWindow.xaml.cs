@@ -28,6 +28,13 @@ public sealed partial class LauncherWindow : Window
     private const int LogicalWidth = 720;
     private const int LogicalHeight = 480;
 
+    // The search bar's height until it has been laid out (its padding and the 20px text box).
+    private const int FallbackHeaderHeight = 64;
+
+    // The expanded window's height in physical pixels on the monitor it opened on, and that monitor's scale.
+    private int _expandedHeight;
+    private double _scale = 1.0;
+
     private readonly HWND _hwnd;
     private bool _staysOpen;
 
@@ -72,8 +79,21 @@ public sealed partial class LauncherWindow : Window
             {
                 UpdateResultsSource();
             }
+            else if (e.PropertyName == nameof(LauncherViewModel.IsCollapsed))
+            {
+                ApplyHeight();
+            }
         };
         UpdateResultsSource();
+
+        // The search bar is the collapsed window's height: once it is laid out (or changes, in a scope), fit to it.
+        SearchHeader.SizeChanged += (_, _) =>
+        {
+            if (ViewModel.IsCollapsed)
+            {
+                ApplyHeight();
+            }
+        };
 
         // The panel's elevation shadow falls onto the results list behind it. Receivers can only be added
         // once both elements are in the live tree; doing it in the constructor fails fast inside XAML.
@@ -181,8 +201,10 @@ public sealed partial class LauncherWindow : Window
             AppWindow.Hide();
         }
 
-        // The launcher always opens in the main search, as it was before a scope was entered.
+        // The launcher always opens in the main search, as it was before a scope was entered, and collapsed again
+        // if that is the layout (while hidden, so it doesn't visibly shrink first).
         ViewModel.LeaveScope();
+        ViewModel.ResetExpansion();
     }
 
     /// <summary>The scope's option was picked (or the drop-down closed): back to typing.</summary>
@@ -275,6 +297,7 @@ public sealed partial class LauncherWindow : Window
             case LauncherCommandKind.HideLauncher:
             case LauncherCommandKind.OpenSettings:
             case LauncherCommandKind.UndoHide:
+            case LauncherCommandKind.Expand:
                 break; // The editor's key map never returns these.
             default:
                 break;
@@ -292,7 +315,8 @@ public sealed partial class LauncherWindow : Window
 
     /// <summary>
     /// Opens on the monitor that contains the mouse cursor: where the user dragged the launcher to if that is on this
-    /// monitor, else centered horizontally in its upper part (<see cref="LauncherPlacement"/>).
+    /// monitor, else centered horizontally in its upper part (<see cref="LauncherPlacement"/>). Placed by its expanded
+    /// size even while collapsed, so growing downward never takes it past the bottom of the screen.
     /// </summary>
     private void PositionOnActiveMonitor()
     {
@@ -300,15 +324,46 @@ public sealed partial class LauncherWindow : Window
         var area = DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Nearest);
         var work = area.WorkArea;
 
-        var scale = GetMonitorScale(cursor);
-        var width = Math.Min((int)Math.Round(LogicalWidth * scale), work.Width);
-        var height = Math.Min((int)Math.Round(LogicalHeight * scale), work.Height);
+        _scale = GetMonitorScale(cursor);
+        var width = Math.Min((int)Math.Round(LogicalWidth * _scale), work.Width);
+        _expandedHeight = Math.Min((int)Math.Round(LogicalHeight * _scale), work.Height);
         var (x, y) = LauncherPlacement.Place(
-            new PixelRect(work.X, work.Y, work.Width, work.Height), width, height, ViewModel.MovedPosition);
+            new PixelRect(work.X, work.Y, work.Width, work.Height), width, _expandedHeight, ViewModel.MovedPosition);
 
-        AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+        AppWindow.MoveAndResize(new RectInt32(x, y, width, CurrentHeight()));
 
-        ViewModel.IconPixelSize = (int)Math.Ceiling(ResultMetrics.LargestIconSize * scale);
+        ViewModel.IconPixelSize = (int)Math.Ceiling(ResultMetrics.LargestIconSize * _scale);
+    }
+
+    /// <summary>Collapses the window to its search bar or expands it again, keeping its top edge in place.</summary>
+    private void ApplyHeight()
+    {
+        if (_expandedHeight == 0)
+        {
+            return; // Not placed yet: the first ShowLauncher sizes it.
+        }
+
+        var height = CurrentHeight();
+        if (AppWindow.Size.Height != height)
+        {
+            AppWindow.Resize(new SizeInt32(AppWindow.Size.Width, height));
+        }
+    }
+
+    /// <summary>
+    /// The window's height in physical pixels: expanded, or just the search bar plus the window's border (the
+    /// difference between its outer and its client size).
+    /// </summary>
+    private int CurrentHeight()
+    {
+        if (!ViewModel.IsCollapsed)
+        {
+            return _expandedHeight;
+        }
+
+        var header = SearchHeader.ActualHeight > 0 ? SearchHeader.ActualHeight : FallbackHeaderHeight;
+        var border = Math.Max(0, AppWindow.Size.Height - AppWindow.ClientSize.Height);
+        return Math.Min((int)Math.Ceiling(header * _scale) + border, _expandedHeight);
     }
 
 
@@ -394,11 +449,14 @@ public sealed partial class LauncherWindow : Window
         var command = LauncherKeyMap.ForSearchBox(
             PressedGesture(e.Key),
             () => selected is null ? null : ViewModel.ActionsFor(selected),
-            new SearchBoxState(ViewModel.IsInScope, ViewModel.Query.Length == 0, ViewModel.CanUndoHide, ViewModel.ScopeChoiceCount));
+            new SearchBoxState(ViewModel.IsInScope, ViewModel.Query.Length == 0, ViewModel.CanUndoHide, ViewModel.ScopeChoiceCount, ViewModel.IsCollapsed));
         e.Handled = command.IsHandled;
 
         switch (command.Kind)
         {
+            case LauncherCommandKind.Expand:
+                ViewModel.Expand();
+                break;
             case LauncherCommandKind.OpenScopeChoice:
                 OpenScopeChoice(ViewModel.MainChoiceIndex);
                 break;
@@ -528,6 +586,7 @@ public sealed partial class LauncherWindow : Window
             case LauncherCommandKind.LeaveScope:
             case LauncherCommandKind.OpenScopeChoice:
             case LauncherCommandKind.OpenOtherScopeChoice:
+            case LauncherCommandKind.Expand:
                 break; // The action panel's key map never returns these.
             default:
                 break;
@@ -711,7 +770,15 @@ public sealed partial class LauncherWindow : Window
 
     private void ResultsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ResultsList.SelectedItem is { } item)
+        if (ResultsList.SelectedIndex == 0)
+        {
+            // The top result: show the list from its very top, with its section header and padding. ScrollIntoView
+            // would only make the row visible, and while the list is still at the collapsed window's size (it is
+            // just expanding) the row doesn't fit, so it scrolled the row under the pinned header and left the list
+            // 6px down once the window had grown.
+            FindDescendant<ScrollViewer>(ResultsList)?.ChangeView(null, 0, null, disableAnimation: true);
+        }
+        else if (ResultsList.SelectedItem is { } item)
         {
             ResultsList.ScrollIntoView(item);
         }

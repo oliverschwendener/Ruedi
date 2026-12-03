@@ -253,6 +253,23 @@
                         </controls:SettingsCard>
 
                         <controls:SettingsCard
+                            x:Uid="Settings_LayoutCard"
+                            Description="Show all results, or only the search bar until you type or press the down arrow"
+                            Header="When the search is empty">
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE7C4;" />
+                            </controls:SettingsCard.HeaderIcon>
+                            <ComboBox
+                                x:Uid="Settings_LayoutCombo"
+                                AutomationProperties.AutomationId="LayoutComboBox"
+                                AutomationProperties.Name="When the search is empty"
+                                SelectedIndex="{x:Bind ViewModel.LayoutIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Settings_LayoutExpanded" Content="Show all results" />
+                                <ComboBoxItem x:Uid="Settings_LayoutCollapsed" Content="Show only the search bar" />
+                            </ComboBox>
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard
                             x:Uid="Settings_ResultSizeCard"
                             Description="How large the rows and icons in the result list are"
                             Header="Search result size">

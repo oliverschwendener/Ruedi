@@ -17,6 +17,8 @@ successor of [ueli](https://github.com/oliverschwendener/ueli).
 - Runs in the background with a tray icon, light or dark to match the taskbar. Press **Alt+Space** to open it.
 - Start typing right away. Results filter on each keystroke.
 - **↑/↓** (or PageUp/PageDown) to move, **Enter** to launch, **Esc** to close. Clicking outside the window also closes it. **Ctrl+,** opens settings.
+- With an empty search the launcher lists all results. To see only the search bar until you type, set General → **When the
+  search is empty** to **Show only the search bar**; **↓** then shows the list without typing.
 - Drag the search field (around the text) or the footer to move the window. It opens there again, as long as the mouse is on
   that monitor; on another monitor it opens in its usual spot, centered in the upper part. Tray menu → **Reset window position**
   puts it back there and opens it.
@@ -218,7 +220,7 @@ folder, its two lines in `App.xaml.cs` and `Ruedi.csproj`, and its three project
   Launched apps are therefore not children of Ruedi's package.
 - **Hotkey and tray:** a hidden Win32 window registers the global hotkey (`RegisterHotKey`) and owns the tray icon (`Shell_NotifyIcon`).
   If the hotkey is already taken (for example by PowerToys Run), a tray notification says so.
-- **Settings:** stored in `settings.json` in the package's LocalState folder (`hotkey`, `theme`, `backdrop`, `resultSize`, `highlightMatches`, `fuzzyMatching`, `launcherPosition`, `favorites`, `hidden`, `features`).
+- **Settings:** stored in `settings.json` in the package's LocalState folder (`hotkey`, `theme`, `backdrop`, `resultSize`, `layout`, `highlightMatches`, `fuzzyMatching`, `launcherPosition`, `favorites`, `hidden`, `features`).
   The settings window writes it immediately. "Start with Windows" isn't stored there: it uses the MSIX `StartupTask` (`RuediStartup`), so it also
   shows up in Windows Settings → Apps → Startup.
 - **Action panel:** which actions an app gets is decided in `features/Apps/Ruedi.Apps.Core/AppActions.cs` (unit-tested), based on the
