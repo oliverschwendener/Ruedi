@@ -1,9 +1,11 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
 using Ruedi.Core.Search;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace Ruedi;
 
@@ -21,14 +23,39 @@ public static class Highlighting
 
     public static void SetSpans(TextBlock element, object? value) => element.SetValue(SpansProperty, value);
 
-    // A light wash of the Windows accent color: readable on light and dark backgrounds, and like Windows' own search.
-    private static Brush? s_brush;
+    // Kept alive for its ColorValuesChanged event, which stops firing once the instance is collected.
+    private static readonly UISettings s_uiSettings = new();
 
-    private static Brush HighlightBrush =>
-        s_brush ??= new SolidColorBrush(
-            Application.Current.Resources.TryGetValue("SystemAccentColor", out var accent) && accent is Color color
-                ? Color.FromArgb(0x59, color.R, color.G, color.B)
-                : Color.FromArgb(0x59, 0x00, 0x78, 0xD4));
+    // One brush for every highlighter: changing its color repaints all highlights already shown.
+    private static SolidColorBrush? s_brush;
+
+    /// <summary>
+    /// A light wash of the Windows accent color: readable on light and dark backgrounds, and like Windows' own search.
+    /// Follows the accent color when the user changes it in Windows Settings.
+    /// </summary>
+    private static SolidColorBrush HighlightBrush
+    {
+        get
+        {
+            if (s_brush is null)
+            {
+                var brush = new SolidColorBrush(AccentWash());
+                var dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+
+                // Raised on a background thread; brushes belong to the UI thread.
+                s_uiSettings.ColorValuesChanged += (_, _) => dispatcherQueue.TryEnqueue(() => brush.Color = AccentWash());
+                s_brush = brush;
+            }
+
+            return s_brush;
+        }
+    }
+
+    private static Color AccentWash()
+    {
+        var accent = s_uiSettings.GetColorValue(UIColorType.Accent);
+        return Color.FromArgb(0x59, accent.R, accent.G, accent.B);
+    }
 
     private static void OnSpansChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
