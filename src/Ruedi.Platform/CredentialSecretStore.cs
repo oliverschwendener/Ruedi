@@ -58,6 +58,32 @@ public sealed class CredentialSecretStore : ISecretStore
         }
     }
 
+    /// <summary>
+    /// Removes every secret Ruedi stored (all credentials under the resource "Ruedi"). False when the vault failed and
+    /// some may be left; true when none are left, including when there were none.
+    /// </summary>
+    public bool TryRemoveAll()
+    {
+        try
+        {
+            foreach (var credential in _vault.FindAllByResource(Resource))
+            {
+                _vault.Remove(credential);
+            }
+
+            return true;
+        }
+        catch (COMException ex) when (ex.HResult == ElementNotFound)
+        {
+            return true;
+        }
+        catch (COMException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Credential store unavailable: {ex.Message}");
+            return false;
+        }
+    }
+
     private void TryRemove(string name)
     {
         try

@@ -302,6 +302,22 @@ public sealed class SettingsStore(string filePath)
         }
     }
 
+    /// <summary>
+    /// Replaces the saved settings with defaults, keeping the current file as <see cref="BackupPath"/> first so a reset
+    /// can be undone by hand. Also works when the last <see cref="Load"/> couldn't read the file. False, and nothing
+    /// changed, when the backup or the save failed.
+    /// </summary>
+    public bool TryReset()
+    {
+        if (File.Exists(FilePath) && !TryBackUp())
+        {
+            return false;
+        }
+
+        _unread = false;
+        return TrySave(new LauncherSettings());
+    }
+
     private LauncherSettings SaveDefaults()
     {
         var settings = new LauncherSettings();

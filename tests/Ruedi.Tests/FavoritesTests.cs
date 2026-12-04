@@ -124,4 +124,32 @@ public class FavoritesTests
             }
         }
     }
+
+    [Fact]
+    public void Reset_WritesDefaultsAndKeepsBackup()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "RuediTests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new SettingsStore(Path.Combine(dir, "settings.json"));
+            var settings = store.Load();
+            settings.ToggleFavorite("Microsoft.VisualStudioCode");
+            settings.Theme = AppTheme.Dark;
+            store.TrySave(settings);
+
+            Assert.True(store.TryReset());
+
+            var reset = store.Load();
+            Assert.Empty(reset.Favorites);
+            Assert.Equal(new LauncherSettings().Theme, reset.Theme);
+            Assert.Equal(["Microsoft.VisualStudioCode"], new SettingsStore(store.BackupPath).Load().Favorites);
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
 }

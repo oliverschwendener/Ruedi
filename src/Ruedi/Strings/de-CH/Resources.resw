@@ -83,10 +83,34 @@
   <data name="Settings_BackdropAcrylic.Content" xml:space="preserve"><value>Acryl</value></data>
   <data name="Settings_BackdropNone.Content" xml:space="preserve"><value>Keiner</value></data>
   <data name="Settings_SectionAbout.Text" xml:space="preserve"><value>Info</value></data>
-  <data name="Settings_LauncherKeysCard.Header" xml:space="preserve"><value>Tastenkombinationen im Launcher</value></data>
-  <data name="Settings_LauncherKeysCard.Description" xml:space="preserve"><value>↑ ↓ auswählen  ·  Eingabe öffnen  ·  Strg+K Aktionen  ·  Strg+D Favorit  ·  Strg+H ausblenden  ·  Esc schliessen  ·  Strg+, Einstellungen</value></data>
+  <data name="Settings_SectionShortcuts.Text" xml:space="preserve"><value>Tastenkombinationen</value></data>
+  <data name="Settings_LauncherKeysExpander.Header" xml:space="preserve"><value>Im Launcher</value></data>
+  <data name="Settings_LauncherKeysExpander.Description" xml:space="preserve"><value>Tasten, die bei geöffnetem Launcher funktionieren</value></data>
+  <data name="LauncherKey_Or" xml:space="preserve"><value> oder</value></data>
+  <data name="LauncherKey_Select" xml:space="preserve"><value>Ergebnis auswählen</value></data>
+  <data name="LauncherKey_Open" xml:space="preserve"><value>Ausgewähltes Ergebnis öffnen</value></data>
+  <data name="LauncherKey_Actions" xml:space="preserve"><value>Aktionen des ausgewählten Ergebnisses anzeigen</value></data>
+  <data name="LauncherKey_Favorite" xml:space="preserve"><value>Zu Favoriten hinzufügen oder daraus entfernen</value></data>
+  <data name="LauncherKey_Hide" xml:space="preserve"><value>Aus Ergebnissen ausblenden</value></data>
+  <data name="LauncherKey_UndoHide" xml:space="preserve"><value>Gerade ausgeblendetes Ergebnis wieder einblenden</value></data>
+  <data name="LauncherKey_TargetLanguage" xml:space="preserve"><value>Zielsprache wählen (Übersetzer)</value></data>
+  <data name="LauncherKey_SourceLanguage" xml:space="preserve"><value>Ausgangssprache wählen (Übersetzer)</value></data>
+  <data name="LauncherKey_EditorRun" xml:space="preserve"><value>Ergebnis ausführen, während Sie in einem Textfeld schreiben</value></data>
+  <data name="LauncherKey_Back" xml:space="preserve"><value>Eine Suche wie Dateien oder eine Websuche verlassen, wenn nichts eingegeben ist</value></data>
+  <data name="LauncherKey_Settings" xml:space="preserve"><value>Einstellungen öffnen</value></data>
+  <data name="LauncherKey_Close" xml:space="preserve"><value>Launcher schliessen oder eine Suche verlassen</value></data>
   <data name="Settings_SettingsFileCard.Header" xml:space="preserve"><value>Einstellungsdatei</value></data>
   <data name="Settings_OpenFolder.Content" xml:space="preserve"><value>Ordner öffnen</value></data>
+  <data name="Settings_ResetCard.Header" xml:space="preserve"><value>Ruedi zurücksetzen</value></data>
+  <data name="Settings_ResetCard.Description" xml:space="preserve"><value>Setzt alle Einstellungen auf ihre Standardwerte zurück und startet Ruedi neu, wodurch auch alles Zwischengespeicherte gelöscht wird.</value></data>
+  <data name="Settings_ResetButton.Content" xml:space="preserve"><value>Zurücksetzen…</value></data>
+  <data name="ResetDialog_Title" xml:space="preserve"><value>Ruedi zurücksetzen?</value></data>
+  <data name="ResetDialog_Message" xml:space="preserve"><value>Alle Einstellungen werden auf ihre Standardwerte zurückgesetzt, auch Ihre Tastenkombination, Favoriten und ausgeblendeten Ergebnisse, und Ruedi wird neu gestartet. Die alte Einstellungsdatei wird daneben als settings.json.bak gespeichert.</value></data>
+  <data name="ResetDialog_RemoveSecrets" xml:space="preserve"><value>Auch API-Schlüssel entfernen (können nicht wiederhergestellt werden)</value></data>
+  <data name="ResetDialog_Confirm" xml:space="preserve"><value>Zurücksetzen und neu starten</value></data>
+  <data name="ResetDialog_FailedTitle" xml:space="preserve"><value>Ruedi konnte nicht zurückgesetzt werden</value></data>
+  <data name="ResetDialog_FailedMessage" xml:space="preserve"><value>Die Einstellungsdatei konnte nicht geschrieben werden. Es wurde nichts geändert.</value></data>
+  <data name="ResetDialog_FailedClose" xml:space="preserve"><value>OK</value></data>
   <data name="ShortcutDialog.Title" xml:space="preserve"><value>Tastenkombination zum Öffnen</value></data>
   <data name="ShortcutDialog.PrimaryButtonText" xml:space="preserve"><value>Speichern</value></data>
   <data name="ShortcutDialog.SecondaryButtonText" xml:space="preserve"><value>Zurücksetzen</value></data>

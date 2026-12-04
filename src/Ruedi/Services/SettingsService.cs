@@ -16,7 +16,7 @@ internal sealed class SettingsService
     private readonly Dictionary<string, FeatureSettings> _features = new(StringComparer.Ordinal);
 
     // API keys and other secrets: Windows' credential store, never settings.json.
-    private readonly ISecretStore _secrets = new Ruedi.Platform.CredentialSecretStore();
+    private readonly Ruedi.Platform.CredentialSecretStore _secrets = new();
 
     public SettingsService(string filePath)
     {
@@ -48,6 +48,29 @@ internal sealed class SettingsService
     public event EventHandler? AppearanceChanged;
 
     public string FilePath => _store.FilePath;
+
+    /// <summary>
+    /// Writes default settings to disk (the old file is kept as a backup) and, with <paramref name="removeSecrets"/>,
+    /// removes the API keys from the credential store too; otherwise they are kept. Only the stored state changes, not
+    /// this running instance: the caller restarts Ruedi right after, which also clears every in-memory cache. False,
+    /// with nothing removed, when the settings file couldn't be written.
+    /// </summary>
+    public bool TryResetToDefaults(bool removeSecrets)
+    {
+        if (!_store.TryReset())
+        {
+            return false;
+        }
+
+        // The settings are reset either way; a vault that fails here (rare: locked or unavailable) only leaves keys
+        // behind, which the user can still clear on each source's page.
+        if (removeSecrets)
+        {
+            _secrets.TryRemoveAll();
+        }
+
+        return true;
+    }
 
     public HotkeyGesture Hotkey => _settings.GetHotkey();
 

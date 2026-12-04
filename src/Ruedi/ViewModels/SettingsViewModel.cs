@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using Ruedi.Core.Actions;
 using Ruedi.Core.Hotkeys;
+using Ruedi.Core.Input;
 using Ruedi.Core.Search;
 using Ruedi.Core.Settings;
 using Ruedi.Services;
@@ -314,6 +316,44 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string VersionText { get; } = GetVersionText();
 
     public string SettingsFilePath => _settings.FilePath;
+
+    // ----- Keyboard shortcuts -----
+
+    /// <summary>
+    /// The keys that work in the open launcher, one row each, built from the same gestures the launcher handles (see
+    /// <see cref="LauncherKeyMap"/> and <see cref="LauncherActions"/>), so the keycaps match what the keys do.
+    /// </summary>
+    public IReadOnlyList<KeyboardShortcutRow> LauncherShortcuts { get; } =
+    [
+        Row("LauncherKey_Select", new(HotkeyModifiers.None, VkUp), new(HotkeyModifiers.None, VkDown)),
+        Row("LauncherKey_Open", new HotkeyGesture(HotkeyModifiers.None, VkEnter)),
+        Row("LauncherKey_Actions", LauncherActions.TogglePanel),
+        Row("LauncherKey_Favorite", LauncherActions.AddToFavorites.Shortcut!.Value),
+        Row("LauncherKey_Hide", LauncherActions.Hide.Shortcut!.Value),
+        Row("LauncherKey_UndoHide", LauncherActions.UndoHide),
+        Row("LauncherKey_TargetLanguage", LauncherActions.OpenScopeChoice),
+        Row("LauncherKey_SourceLanguage", LauncherActions.OpenOtherScopeChoice),
+        Row("LauncherKey_EditorRun", LauncherKeyMap.EditorRun),
+        Row("LauncherKey_Back", new HotkeyGesture(HotkeyModifiers.None, VkBackspace)),
+        Row("LauncherKey_Settings", new HotkeyGesture(HotkeyModifiers.Control, VkComma)),
+        Row("LauncherKey_Close", new HotkeyGesture(HotkeyModifiers.None, VkEscape)),
+    ];
+
+    private const uint VkBackspace = 0x08;
+    private const uint VkEnter = 0x0D;
+    private const uint VkEscape = 0x1B;
+    private const uint VkUp = 0x26;
+    private const uint VkDown = 0x28;
+    private const uint VkComma = 0xBC;
+
+    /// <summary>A row whose keys are the caps of each gesture in turn (↑ ↓ shows two single keys, not a combination).</summary>
+    private static KeyboardShortcutRow Row(string titleKey, params HotkeyGesture[] gestures)
+    {
+        var title = Loc.Get(titleKey);
+        var keys = gestures.SelectMany(Loc.KeyParts).ToList();
+        var spoken = string.Join(Loc.Get("LauncherKey_Or"), gestures.Select(Loc.Shortcut));
+        return new KeyboardShortcutRow(title, keys, $"{title}: {spoken}");
+    }
 
     private static string GetVersionText()
     {

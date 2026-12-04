@@ -79,10 +79,34 @@ Settings_BackdropMicaAlt.Content|Mica Alt|Mica Alt
 Settings_BackdropAcrylic.Content|Acrylic|Acryl
 Settings_BackdropNone.Content|None|Keiner
 Settings_SectionAbout.Text|About|Info
-Settings_LauncherKeysCard.Header|Launcher keyboard shortcuts|Tastenkombinationen im Launcher
-Settings_LauncherKeysCard.Description|↑ ↓ select  ·  Enter open  ·  Ctrl+K actions  ·  Ctrl+D favorite  ·  Ctrl+H hide  ·  Esc close  ·  Ctrl+, settings|↑ ↓ auswählen  ·  Eingabe öffnen  ·  Strg+K Aktionen  ·  Strg+D Favorit  ·  Strg+H ausblenden  ·  Esc schließen  ·  Strg+, Einstellungen
+Settings_SectionShortcuts.Text|Keyboard shortcuts|Tastenkombinationen
+Settings_LauncherKeysExpander.Header|In the launcher|Im Launcher
+Settings_LauncherKeysExpander.Description|Keys that work while the launcher is open|Tasten, die bei geöffnetem Launcher funktionieren
+LauncherKey_Or| or | oder
+LauncherKey_Select|Select a result|Ergebnis auswählen
+LauncherKey_Open|Open the selected result|Ausgewähltes Ergebnis öffnen
+LauncherKey_Actions|Show the actions of the selected result|Aktionen des ausgewählten Ergebnisses anzeigen
+LauncherKey_Favorite|Add to or remove from favorites|Zu Favoriten hinzufügen oder daraus entfernen
+LauncherKey_Hide|Hide from results|Aus Ergebnissen ausblenden
+LauncherKey_UndoHide|Show the result you just hid again|Gerade ausgeblendetes Ergebnis wieder einblenden
+LauncherKey_TargetLanguage|Choose the target language (Translator)|Zielsprache wählen (Übersetzer)
+LauncherKey_SourceLanguage|Choose the source language (Translator)|Ausgangssprache wählen (Übersetzer)
+LauncherKey_EditorRun|Run the result while typing in a text box|Ergebnis ausführen, während Sie in einem Textfeld schreiben
+LauncherKey_Back|Leave a search, like Files or a web search, when nothing is typed|Eine Suche wie Dateien oder eine Websuche verlassen, wenn nichts eingegeben ist
+LauncherKey_Settings|Open settings|Einstellungen öffnen
+LauncherKey_Close|Close the launcher, or leave a search|Launcher schließen oder eine Suche verlassen
 Settings_SettingsFileCard.Header|Settings file|Einstellungsdatei
 Settings_OpenFolder.Content|Open folder|Ordner öffnen
+Settings_ResetCard.Header|Reset Ruedi|Ruedi zurücksetzen
+Settings_ResetCard.Description|Restore every setting to its default and restart Ruedi, which also clears everything it has cached.|Setzt alle Einstellungen auf ihre Standardwerte zurück und startet Ruedi neu, wodurch auch alles Zwischengespeicherte gelöscht wird.
+Settings_ResetButton.Content|Reset…|Zurücksetzen…
+ResetDialog_Title|Reset Ruedi?|Ruedi zurücksetzen?
+ResetDialog_Message|All settings go back to their defaults, including your shortcut, favorites and hidden results, and Ruedi restarts. The old settings file is saved next to the new one as settings.json.bak.|Alle Einstellungen werden auf ihre Standardwerte zurückgesetzt, auch Ihre Tastenkombination, Favoriten und ausgeblendeten Ergebnisse, und Ruedi wird neu gestartet. Die alte Einstellungsdatei wird daneben als settings.json.bak gespeichert.
+ResetDialog_RemoveSecrets|Also remove API keys (they can't be restored)|Auch API-Schlüssel entfernen (können nicht wiederhergestellt werden)
+ResetDialog_Confirm|Reset and restart|Zurücksetzen und neu starten
+ResetDialog_FailedTitle|Couldn't reset Ruedi|Ruedi konnte nicht zurückgesetzt werden
+ResetDialog_FailedMessage|The settings file couldn't be written. Nothing was changed.|Die Einstellungsdatei konnte nicht geschrieben werden. Es wurde nichts geändert.
+ResetDialog_FailedClose|OK|OK
 ShortcutDialog.Title|Activation shortcut|Tastenkombination zum Öffnen
 ShortcutDialog.PrimaryButtonText|Save|Speichern
 ShortcutDialog.SecondaryButtonText|Reset|Zurücksetzen

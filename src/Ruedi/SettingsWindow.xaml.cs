@@ -55,6 +55,12 @@ public sealed partial class SettingsWindow : Window
 
     public SettingsViewModel ViewModel { get; }
 
+    /// <summary>
+    /// Resets every setting and restarts Ruedi; the argument says whether to remove the API keys too. False when the
+    /// settings file couldn't be written.
+    /// </summary>
+    internal Func<bool, bool>? ResetAndRestart { get; init; }
+
     public void ApplyAppearance(ElementTheme theme, WindowBackdrop backdrop)
     {
         Root.RequestedTheme = theme;
@@ -160,6 +166,65 @@ public sealed partial class SettingsWindow : Window
         {
             // An async void handler: an escaping exception would end the process. Keep the current shortcut.
             ViewModel.EndShortcutEdit(null);
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private async void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        if (_dialogOpen || ResetAndRestart is null)
+        {
+            return;
+        }
+
+        _dialogOpen = true;
+        try
+        {
+            // Off by default: removed keys can't be restored from the backup like the settings file can.
+            var removeSecrets = new CheckBox { Content = Loc.Get("ResetDialog_RemoveSecrets") };
+            AutomationProperties.SetAutomationId(removeSecrets, "ResetRemoveSecrets");
+            var confirm = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+                Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
+                Title = Loc.Get("ResetDialog_Title"),
+                Content = new StackPanel
+                {
+                    Spacing = 12,
+                    Children =
+                    {
+                        new TextBlock { Text = Loc.Get("ResetDialog_Message"), TextWrapping = TextWrapping.Wrap },
+                        removeSecrets,
+                    },
+                },
+                PrimaryButtonText = Loc.Get("ResetDialog_Confirm"),
+                CloseButtonText = Loc.Get("Confirmation_Cancel"),
+                DefaultButton = ContentDialogButton.Close,
+            };
+            if (await confirm.ShowAsync() != ContentDialogResult.Primary || ResetAndRestart(removeSecrets.IsChecked == true))
+            {
+                return;
+            }
+
+            // Only reached when the settings file couldn't be written; otherwise Ruedi has restarted.
+            var failed = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+                Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
+                Title = Loc.Get("ResetDialog_FailedTitle"),
+                Content = new TextBlock { Text = Loc.Get("ResetDialog_FailedMessage"), TextWrapping = TextWrapping.Wrap },
+                CloseButtonText = Loc.Get("ResetDialog_FailedClose"),
+            };
+            await failed.ShowAsync();
+        }
+        catch (COMException)
+        {
+            // An async void handler: an escaping exception would end the process. Nothing was reset.
         }
         finally
         {

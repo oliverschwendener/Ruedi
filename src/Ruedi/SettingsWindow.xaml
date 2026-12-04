@@ -369,6 +369,35 @@
                             </ComboBox>
                         </controls:SettingsCard>
 
+                        <!-- Keyboard shortcuts: one row per launcher key, built from the gestures the launcher handles. -->
+                        <TextBlock
+                            x:Uid="Settings_SectionShortcuts"
+                            AutomationProperties.HeadingLevel="Level2"
+                            Style="{StaticResource SectionHeaderStyle}"
+                            Text="Keyboard shortcuts" />
+
+                        <controls:SettingsExpander
+                            x:Uid="Settings_LauncherKeysExpander"
+                            Description="Keys that work while the launcher is open"
+                            Header="In the launcher"
+                            ItemsSource="{x:Bind ViewModel.LauncherShortcuts}">
+                            <controls:SettingsExpander.HeaderIcon>
+                                <FontIcon Glyph="&#xE92E;" />
+                            </controls:SettingsExpander.HeaderIcon>
+                            <controls:SettingsExpander.ItemTemplate>
+                                <DataTemplate x:DataType="vm:KeyboardShortcutRow">
+                                    <controls:SettingsCard AutomationProperties.Name="{x:Bind AutomationName}" Header="{x:Bind Title}">
+                                        <ItemsControl
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            IsTabStop="False"
+                                            ItemTemplate="{StaticResource KeyCapTemplate}"
+                                            ItemsPanel="{StaticResource HorizontalKeyCapsPanel}"
+                                            ItemsSource="{x:Bind Keys}" />
+                                    </controls:SettingsCard>
+                                </DataTemplate>
+                            </controls:SettingsExpander.ItemTemplate>
+                        </controls:SettingsExpander>
+
                         <!-- About -->
                         <TextBlock
                             x:Uid="Settings_SectionAbout"
@@ -382,10 +411,6 @@
                             </controls:SettingsExpander.HeaderIcon>
                             <controls:SettingsExpander.Items>
                                 <controls:SettingsCard
-                                    x:Uid="Settings_LauncherKeysCard"
-                                    Description="↑ ↓ select  ·  Enter open  ·  Esc close  ·  Ctrl+, settings"
-                                    Header="Launcher keyboard shortcuts" />
-                                <controls:SettingsCard
                                     x:Uid="Settings_SettingsFileCard"
                                     Description="{x:Bind ViewModel.SettingsFilePath}"
                                     Header="Settings file">
@@ -393,6 +418,16 @@
                                         x:Uid="Settings_OpenFolder"
                                         Click="OpenSettingsFolder_Click"
                                         Content="Open folder" />
+                                </controls:SettingsCard>
+                                <controls:SettingsCard
+                                    x:Uid="Settings_ResetCard"
+                                    Description="Restore every setting to its default and restart Ruedi, which also clears everything it has cached."
+                                    Header="Reset Ruedi">
+                                    <Button
+                                        x:Uid="Settings_ResetButton"
+                                        AutomationProperties.AutomationId="ResetButton"
+                                        Click="Reset_Click"
+                                        Content="Reset…" />
                                 </controls:SettingsCard>
                             </controls:SettingsExpander.Items>
                         </controls:SettingsExpander>

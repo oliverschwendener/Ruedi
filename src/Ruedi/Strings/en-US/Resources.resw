@@ -83,10 +83,34 @@
   <data name="Settings_BackdropAcrylic.Content" xml:space="preserve"><value>Acrylic</value></data>
   <data name="Settings_BackdropNone.Content" xml:space="preserve"><value>None</value></data>
   <data name="Settings_SectionAbout.Text" xml:space="preserve"><value>About</value></data>
-  <data name="Settings_LauncherKeysCard.Header" xml:space="preserve"><value>Launcher keyboard shortcuts</value></data>
-  <data name="Settings_LauncherKeysCard.Description" xml:space="preserve"><value>↑ ↓ select  ·  Enter open  ·  Ctrl+K actions  ·  Ctrl+D favorite  ·  Ctrl+H hide  ·  Esc close  ·  Ctrl+, settings</value></data>
+  <data name="Settings_SectionShortcuts.Text" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Settings_LauncherKeysExpander.Header" xml:space="preserve"><value>In the launcher</value></data>
+  <data name="Settings_LauncherKeysExpander.Description" xml:space="preserve"><value>Keys that work while the launcher is open</value></data>
+  <data name="LauncherKey_Or" xml:space="preserve"><value> or </value></data>
+  <data name="LauncherKey_Select" xml:space="preserve"><value>Select a result</value></data>
+  <data name="LauncherKey_Open" xml:space="preserve"><value>Open the selected result</value></data>
+  <data name="LauncherKey_Actions" xml:space="preserve"><value>Show the actions of the selected result</value></data>
+  <data name="LauncherKey_Favorite" xml:space="preserve"><value>Add to or remove from favorites</value></data>
+  <data name="LauncherKey_Hide" xml:space="preserve"><value>Hide from results</value></data>
+  <data name="LauncherKey_UndoHide" xml:space="preserve"><value>Show the result you just hid again</value></data>
+  <data name="LauncherKey_TargetLanguage" xml:space="preserve"><value>Choose the target language (Translator)</value></data>
+  <data name="LauncherKey_SourceLanguage" xml:space="preserve"><value>Choose the source language (Translator)</value></data>
+  <data name="LauncherKey_EditorRun" xml:space="preserve"><value>Run the result while typing in a text box</value></data>
+  <data name="LauncherKey_Back" xml:space="preserve"><value>Leave a search, like Files or a web search, when nothing is typed</value></data>
+  <data name="LauncherKey_Settings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="LauncherKey_Close" xml:space="preserve"><value>Close the launcher, or leave a search</value></data>
   <data name="Settings_SettingsFileCard.Header" xml:space="preserve"><value>Settings file</value></data>
   <data name="Settings_OpenFolder.Content" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Settings_ResetCard.Header" xml:space="preserve"><value>Reset Ruedi</value></data>
+  <data name="Settings_ResetCard.Description" xml:space="preserve"><value>Restore every setting to its default and restart Ruedi, which also clears everything it has cached.</value></data>
+  <data name="Settings_ResetButton.Content" xml:space="preserve"><value>Reset…</value></data>
+  <data name="ResetDialog_Title" xml:space="preserve"><value>Reset Ruedi?</value></data>
+  <data name="ResetDialog_Message" xml:space="preserve"><value>All settings go back to their defaults, including your shortcut, favorites and hidden results, and Ruedi restarts. The old settings file is saved next to the new one as settings.json.bak.</value></data>
+  <data name="ResetDialog_RemoveSecrets" xml:space="preserve"><value>Also remove API keys (they can&apos;t be restored)</value></data>
+  <data name="ResetDialog_Confirm" xml:space="preserve"><value>Reset and restart</value></data>
+  <data name="ResetDialog_FailedTitle" xml:space="preserve"><value>Couldn&apos;t reset Ruedi</value></data>
+  <data name="ResetDialog_FailedMessage" xml:space="preserve"><value>The settings file couldn&apos;t be written. Nothing was changed.</value></data>
+  <data name="ResetDialog_FailedClose" xml:space="preserve"><value>OK</value></data>
   <data name="ShortcutDialog.Title" xml:space="preserve"><value>Activation shortcut</value></data>
   <data name="ShortcutDialog.PrimaryButtonText" xml:space="preserve"><value>Save</value></data>
   <data name="ShortcutDialog.SecondaryButtonText" xml:space="preserve"><value>Reset</value></data>

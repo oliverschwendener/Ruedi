@@ -120,7 +120,10 @@ public sealed partial class App : Application, IDisposable
 
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(new SettingsViewModel(_settings, _host, _providers));
+            _settingsWindow = new SettingsWindow(new SettingsViewModel(_settings, _host, _providers))
+            {
+                ResetAndRestart = TryResetAndRestart,
+            };
             _settingsWindow.ApplyAppearance(_settings.ElementTheme, _settings.Backdrop);
             _settingsWindow.Closed += (_, _) =>
             {
@@ -149,6 +152,33 @@ public sealed partial class App : Application, IDisposable
 
         _window?.ApplyAppearance(_settings.ElementTheme, _settings.Backdrop);
         _settingsWindow?.ApplyAppearance(_settings.ElementTheme, _settings.Backdrop);
+    }
+
+    /// <summary>
+    /// Writes default settings and restarts Ruedi, so every setting and every in-memory cache (icons, app and bookmark
+    /// lists, web suggestions, translations) starts from scratch; <paramref name="removeSecrets"/> also removes the API
+    /// keys. Doesn't return when it works; false when the settings file couldn't be written, and Ruedi keeps running
+    /// as it was.
+    /// </summary>
+    private bool TryResetAndRestart(bool removeSecrets)
+    {
+        if (_settings is null || !_settings.TryResetToDefaults(removeSecrets))
+        {
+            return false;
+        }
+
+        // Release the tray icon, hotkey and the single-instance key first, so the new process can take them over.
+        _settingsWindow?.Close();
+        Dispose();
+        AppInstance.GetCurrent().UnregisterKey();
+        var failure = AppInstance.Restart(string.Empty);
+
+        // Only reached when the restart failed. The defaults are already on disk, and this instance no longer has its
+        // hotkey or tray icon: quit, so the next start picks up the defaults.
+        System.Diagnostics.Debug.WriteLine($"Restart failed: {failure}");
+        _window?.Close();
+        Exit();
+        return true;
     }
 
     private void Quit()
