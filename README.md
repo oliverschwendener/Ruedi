@@ -14,8 +14,18 @@ successor of [ueli](https://github.com/oliverschwendener/ueli).
 
 ## Installation
 
-Ruedi will be available in the Microsoft Store soon; it is currently being certified. Until then, build and run it
-from source as described in [Run](#run).
+Get Ruedi from the Microsoft Store:
+
+[Ruedi in the Microsoft Store](https://apps.microsoft.com/detail/9n69qpbr8zkj)
+
+Or install it from the command line with [winget](https://learn.microsoft.com/windows/package-manager/winget/), which
+gets it from the Store as well:
+
+```powershell
+winget install --id 9N69QPBR8ZKJ --source msstore
+```
+
+Either way, the Store keeps it up to date. To build and run it from source instead, see [Run](#run).
 
 ## Features
 
