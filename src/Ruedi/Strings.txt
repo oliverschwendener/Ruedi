@@ -65,6 +65,12 @@ Settings_StartupToggle.$A|Start with Windows|Mit Windows starten
 Settings_StartupDisabledInfo.Message|Ruedi was turned off in Startup apps. Turn it back on there.|Ruedi wurde unter „Autostart-Apps“ deaktiviert. Aktivieren Sie es dort wieder.
 Settings_OpenStartupApps.Content|Open Startup apps|Autostart-Apps öffnen
 Settings_SectionAppearance.Text|Appearance|Darstellung
+Settings_LanguageCard.Header|Language|Sprache
+Settings_LanguageCard.Description|The language of Ruedi's texts. Takes effect after a restart.|Die Sprache der Texte von Ruedi. Wird nach einem Neustart wirksam.
+Settings_LanguageCombo.$A|Language|Sprache
+Settings_LanguageSystem.Content|Use Windows language|Windows-Sprache verwenden
+Settings_LanguageRestartInfo.Message|Restart Ruedi to show it in the new language.|Starten Sie Ruedi neu, um es in der neuen Sprache anzuzeigen.
+Settings_LanguageRestartButton.Content|Restart now|Jetzt neu starten
 Settings_ThemeCard.Header|App theme|App-Design
 Settings_ThemeCard.Description|Select which app theme to display|Wählen Sie das App-Design aus
 Settings_ThemeCombo.$A|App theme|App-Design

@@ -69,6 +69,12 @@
   <data name="Settings_StartupDisabledInfo.Message" xml:space="preserve"><value>Ruedi wurde unter „Autostart-Apps“ deaktiviert. Aktivieren Sie es dort wieder.</value></data>
   <data name="Settings_OpenStartupApps.Content" xml:space="preserve"><value>Autostart-Apps öffnen</value></data>
   <data name="Settings_SectionAppearance.Text" xml:space="preserve"><value>Darstellung</value></data>
+  <data name="Settings_LanguageCard.Header" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Settings_LanguageCard.Description" xml:space="preserve"><value>Die Sprache der Texte von Ruedi. Wird nach einem Neustart wirksam.</value></data>
+  <data name="Settings_LanguageCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Settings_LanguageSystem.Content" xml:space="preserve"><value>Windows-Sprache verwenden</value></data>
+  <data name="Settings_LanguageRestartInfo.Message" xml:space="preserve"><value>Starten Sie Ruedi neu, um es in der neuen Sprache anzuzeigen.</value></data>
+  <data name="Settings_LanguageRestartButton.Content" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="Settings_ThemeCard.Header" xml:space="preserve"><value>App-Design</value></data>
   <data name="Settings_ThemeCard.Description" xml:space="preserve"><value>Wählen Sie das App-Design aus</value></data>
   <data name="Settings_ThemeCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>App-Design</value></data>

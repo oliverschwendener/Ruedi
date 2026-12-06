@@ -132,6 +132,40 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Language_DefaultsToWindows_AndRoundTripsByName()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "settings.json");
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+K" }""");
+        var store = new SettingsStore(path);
+        Assert.Equal(AppLanguage.System, store.Load().Language);
+
+        store.TrySave(new LauncherSettings { Language = AppLanguage.SwissGerman });
+
+        Assert.Contains("\"language\": \"SwissGerman\"", File.ReadAllText(path), StringComparison.Ordinal);
+        Assert.Equal(AppLanguage.SwissGerman, store.Load().Language);
+    }
+
+    [Theory]
+    [InlineData(AppLanguage.System, "")]
+    [InlineData(AppLanguage.English, "en-US")]
+    [InlineData(AppLanguage.German, "de")]
+    [InlineData(AppLanguage.SwissGerman, "de-CH")]
+    [InlineData((AppLanguage)42, "")]
+    public void LanguageTag_NamesTheStringTable_OrLeavesItToWindows(AppLanguage language, string tag) =>
+        Assert.Equal(tag, AppLanguages.Tag(language));
+
+    [Fact]
+    public void EveryLanguageTag_HasAStringTable()
+    {
+        var strings = Path.Combine(RepositoryFiles.Root, "src", "Ruedi", "Strings");
+        foreach (var language in Enum.GetValues<AppLanguage>().Where(static l => l != AppLanguage.System))
+        {
+            Assert.True(Directory.Exists(Path.Combine(strings, AppLanguages.Tag(language))), language.ToString());
+        }
+    }
+
+    [Fact]
     public void ResultMetrics_GrowWithTheSize_SmallIsTheDefault()
     {
         var small = ResultMetrics.For(ResultSize.Small);
@@ -217,14 +251,14 @@ public sealed class SettingsStoreTests : IDisposable
     {
         Directory.CreateDirectory(_dir);
         var path = Path.Combine(_dir, "settings.json");
-        File.WriteAllText(path, """{ "theme": 7, "backdrop": 99, "resultSize": -1, "fuzzyMatching": 9, "hotkey": "Ctrl+Alt+K" }""");
+        File.WriteAllText(path, """{ "language": 5, "theme": 7, "backdrop": 99, "resultSize": -1, "fuzzyMatching": 9, "hotkey": "Ctrl+Alt+K" }""");
 
         var settings = new SettingsStore(path).Load();
 
         var defaults = new LauncherSettings();
         Assert.Equal(
-            (defaults.Theme, defaults.Backdrop, defaults.ResultSize, defaults.FuzzyMatching, "Ctrl+Alt+K"),
-            (settings.Theme, settings.Backdrop, settings.ResultSize, settings.FuzzyMatching, settings.Hotkey));
+            (defaults.Language, defaults.Theme, defaults.Backdrop, defaults.ResultSize, defaults.FuzzyMatching, "Ctrl+Alt+K"),
+            (settings.Language, settings.Theme, settings.Backdrop, settings.ResultSize, settings.FuzzyMatching, settings.Hotkey));
     }
 
     [Theory]

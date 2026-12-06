@@ -106,8 +106,8 @@ Either way, the Store keeps it up to date. To build and run it from source inste
   search, and from the favorites. For a few seconds the footer offers **Ctrl+Z** to undo. Settings → **Hidden results** lists
   everything hidden, named as its source names it now (or by its ID, if the source no longer has it), each with **Show again**.
   Works for every source; not for one-off results like a calculation. Stored in `settings.json` (`hidden`, IDs only).
-- Settings (tray menu → **Settings**, or **Ctrl+,**), laid out like the Windows Settings app with a sidebar. **General**: activation shortcut, start with Windows, app theme, window backdrop (Mica, Mica Alt, Acrylic, None), the size of the search results (small, medium, large), how loose fuzzy matches are and whether matches are highlighted (see Search ranking). Below it, every search source has its own page with a switch that turns it off (its results disappear from the launcher) and its own settings: for **Bookmarks**, browser or website icons and which browsers to read. Changes apply immediately; a launcher that is open stays open behind the settings window, so they show up in it right away.
-- Available in English and German. The language follows the Windows display language; any other language falls back to English.
+- Settings (tray menu → **Settings**, or **Ctrl+,**), laid out like the Windows Settings app with a sidebar. **General**: activation shortcut, start with Windows, language, app theme, window backdrop (Mica, Mica Alt, Acrylic, None), the size of the search results (small, medium, large), how loose fuzzy matches are and whether matches are highlighted (see Search ranking). Below it, every search source has its own page with a switch that turns it off (its results disappear from the launcher) and its own settings: for **Bookmarks**, browser or website icons and which browsers to read. Changes apply immediately; a launcher that is open stays open behind the settings window, so they show up in it right away.
+- Available in English, German and Swiss German. By default the language follows the Windows display language; any other language falls back to English. Settings → General → **Language** picks one instead; it takes effect after a restart, which the settings window offers right there. Number and date formats keep following the Windows region settings.
 
 ## Run
 
@@ -228,7 +228,7 @@ folder, its two lines in `App.xaml.cs` and `Ruedi.csproj`, and its three project
   Launched apps are therefore not children of Ruedi's package.
 - **Hotkey and tray:** a hidden Win32 window registers the global hotkey (`RegisterHotKey`) and owns the tray icon (`Shell_NotifyIcon`).
   If the hotkey is already taken (for example by PowerToys Run), a tray notification says so.
-- **Settings:** stored in `settings.json` in the package's LocalState folder (`hotkey`, `theme`, `backdrop`, `resultSize`, `layout`, `highlightMatches`, `fuzzyMatching`, `launcherPosition`, `favorites`, `hidden`, `features`).
+- **Settings:** stored in `settings.json` in the package's LocalState folder (`hotkey`, `language`, `theme`, `backdrop`, `resultSize`, `layout`, `highlightMatches`, `fuzzyMatching`, `launcherPosition`, `favorites`, `hidden`, `features`).
   The settings window writes it immediately. "Start with Windows" isn't stored there: it uses the MSIX `StartupTask` (`RuediStartup`), so it also
   shows up in Windows Settings → Apps → Startup.
 - **Action panel:** which actions an app gets is decided in `features/Apps/Ruedi.Apps.Core/AppActions.cs` (unit-tested), based on the
@@ -241,7 +241,8 @@ folder, its two lines in `App.xaml.cs` and `Ruedi.csproj`, and its three project
   them in the app's resources.pri under `<AssemblyName>/Resources`). `tools/Update-Strings.ps1` generates
   `Strings/<lang>/Resources.resw` next to each, so the languages never drift apart. `de-CH` is generated from the German
   column in Swiss spelling (ss for ß), so Swiss Windows gets Swiss Standard German. To add a language, add a column and a
-  folder entry in the script.
+  folder entry in the script, and a member to `AppLanguage` (with its tag in `AppLanguages.Tag`) plus an entry in the
+  settings window's language list.
 
 ## Search ranking
 

@@ -265,6 +265,41 @@
                             Style="{StaticResource SectionHeaderStyle}"
                             Text="Appearance" />
 
+                        <!-- Each language is named in itself, as language pickers do, so it can be found from any language. -->
+                        <controls:SettingsCard
+                            x:Uid="Settings_LanguageCard"
+                            Description="The language of Ruedi's texts. Takes effect after a restart."
+                            Header="Language">
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xF2B7;" />
+                            </controls:SettingsCard.HeaderIcon>
+                            <ComboBox
+                                x:Uid="Settings_LanguageCombo"
+                                AutomationProperties.AutomationId="LanguageComboBox"
+                                AutomationProperties.Name="Language"
+                                SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Settings_LanguageSystem" Content="Use Windows language" />
+                                <ComboBoxItem Content="English" Language="en-US" />
+                                <ComboBoxItem Content="Deutsch" Language="de" />
+                                <ComboBoxItem Content="Deutsch (Schweiz)" Language="de-CH" />
+                            </ComboBox>
+                        </controls:SettingsCard>
+
+                        <InfoBar
+                            x:Uid="Settings_LanguageRestartInfo"
+                            IsClosable="False"
+                            IsOpen="{x:Bind ViewModel.IsLanguageRestartNeeded, Mode=OneWay}"
+                            Message="Restart Ruedi to show it in the new language."
+                            Severity="Informational">
+                            <InfoBar.ActionButton>
+                                <Button
+                                    x:Uid="Settings_LanguageRestartButton"
+                                    AutomationProperties.AutomationId="LanguageRestartButton"
+                                    Click="RestartForLanguage_Click"
+                                    Content="Restart now" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
+
                         <controls:SettingsCard
                             x:Uid="Settings_ThemeCard"
                             Description="Select which app theme to display"

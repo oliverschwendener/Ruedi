@@ -69,6 +69,12 @@
   <data name="Settings_StartupDisabledInfo.Message" xml:space="preserve"><value>Ruedi was turned off in Startup apps. Turn it back on there.</value></data>
   <data name="Settings_OpenStartupApps.Content" xml:space="preserve"><value>Open Startup apps</value></data>
   <data name="Settings_SectionAppearance.Text" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings_LanguageCard.Header" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageCard.Description" xml:space="preserve"><value>The language of Ruedi&apos;s texts. Takes effect after a restart.</value></data>
+  <data name="Settings_LanguageCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageSystem.Content" xml:space="preserve"><value>Use Windows language</value></data>
+  <data name="Settings_LanguageRestartInfo.Message" xml:space="preserve"><value>Restart Ruedi to show it in the new language.</value></data>
+  <data name="Settings_LanguageRestartButton.Content" xml:space="preserve"><value>Restart now</value></data>
   <data name="Settings_ThemeCard.Header" xml:space="preserve"><value>App theme</value></data>
   <data name="Settings_ThemeCard.Description" xml:space="preserve"><value>Select which app theme to display</value></data>
   <data name="Settings_ThemeCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>App theme</value></data>

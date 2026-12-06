@@ -23,6 +23,24 @@ internal sealed class SettingsService
         _store = new SettingsStore(filePath);
         _settings = _store.Load();
         SearchRanking.Fuzziness = _settings.FuzzyMatching;
+        AppliedLanguage = _settings.Language;
+    }
+
+    /// <summary>The language chosen for Ruedi's texts; a change takes effect when Ruedi restarts.</summary>
+    public AppLanguage Language => _settings.Language;
+
+    /// <summary>The language this instance shows its texts in: <see cref="Language"/> as it was at startup.</summary>
+    public AppLanguage AppliedLanguage { get; }
+
+    public void SetLanguage(AppLanguage language)
+    {
+        if (_settings.Language == language)
+        {
+            return;
+        }
+
+        _settings.Language = language;
+        _store.TrySave(_settings);
     }
 
     /// <summary>How results match changed (fuzzy matching): searches must run again, not just redraw.</summary>

@@ -8,6 +8,7 @@ using Ruedi.Colors;
 using Ruedi.Conversions;
 using Ruedi.Core.Commands;
 using Ruedi.Core.Search;
+using Ruedi.Core.Settings;
 using Ruedi.Files;
 using Ruedi.Files.Core;
 using Ruedi.Services;
@@ -46,6 +47,8 @@ public sealed partial class App : Application, IDisposable
     {
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         _settings = new SettingsService(GetSettingsPath());
+        // Before any window or feature loads a string: they're read once, so a change waits for the next start.
+        ApplyLanguage(_settings.AppliedLanguage);
         _settings.AppearanceChanged += (_, _) => ApplyAppearance();
 
         // Search sources. A new source is one provider class plus one entry here; each also gets its own page in
@@ -123,6 +126,7 @@ public sealed partial class App : Application, IDisposable
             _settingsWindow = new SettingsWindow(new SettingsViewModel(_settings, _host, _providers))
             {
                 ResetAndRestart = TryResetAndRestart,
+                Restart = Restart,
             };
             _settingsWindow.ApplyAppearance(_settings.ElementTheme, _settings.Backdrop);
             _settingsWindow.Closed += (_, _) =>
@@ -155,6 +159,25 @@ public sealed partial class App : Application, IDisposable
     }
 
     /// <summary>
+    /// Shows Ruedi's texts in <paramref name="language"/>: MRT Core (code and x:Uid) picks its resources from this
+    /// override, or from the Windows display language when it's empty. Number and date formats aren't affected; they
+    /// keep following the Windows region settings.
+    /// </summary>
+    private static void ApplyLanguage(AppLanguage language)
+    {
+        try
+        {
+            Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = AppLanguages.Tag(language);
+        }
+#pragma warning disable CA1031 // A language that can't be applied must not stop Ruedi; it shows the Windows language.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Couldn't apply the language {language}: {ex.Message}");
+        }
+    }
+
+    /// <summary>
     /// Writes default settings and restarts Ruedi, so every setting and every in-memory cache (icons, app and bookmark
     /// lists, web suggestions, translations) starts from scratch; <paramref name="removeSecrets"/> also removes the API
     /// keys. Doesn't return when it works; false when the settings file couldn't be written, and Ruedi keeps running
@@ -167,18 +190,27 @@ public sealed partial class App : Application, IDisposable
             return false;
         }
 
+        Restart();
+        return true;
+    }
+
+    /// <summary>
+    /// Starts a new instance of Ruedi and ends this one, so it starts with the saved settings (e.g. a new language).
+    /// If the restart fails, Ruedi quits: the next start picks up the saved settings.
+    /// </summary>
+    private void Restart()
+    {
         // Release the tray icon, hotkey and the single-instance key first, so the new process can take them over.
         _settingsWindow?.Close();
         Dispose();
         AppInstance.GetCurrent().UnregisterKey();
         var failure = AppInstance.Restart(string.Empty);
 
-        // Only reached when the restart failed. The defaults are already on disk, and this instance no longer has its
-        // hotkey or tray icon: quit, so the next start picks up the defaults.
+        // Only reached when the restart failed. The settings are already on disk, and this instance no longer has its
+        // hotkey or tray icon: quit, so the next start picks them up.
         System.Diagnostics.Debug.WriteLine($"Restart failed: {failure}");
         _window?.Close();
         Exit();
-        return true;
     }
 
     private void Quit()

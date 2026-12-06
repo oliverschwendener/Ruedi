@@ -61,6 +61,11 @@ public sealed partial class SettingsWindow : Window
     /// </summary>
     internal Func<bool, bool>? ResetAndRestart { get; init; }
 
+    /// <summary>Restarts Ruedi with the saved settings, e.g. to show a newly chosen language.</summary>
+    internal Action? Restart { get; init; }
+
+    private void RestartForLanguage_Click(object sender, RoutedEventArgs e) => Restart?.Invoke();
+
     public void ApplyAppearance(ElementTheme theme, WindowBackdrop backdrop)
     {
         Root.RequestedTheme = theme;

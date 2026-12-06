@@ -11,6 +11,12 @@ public sealed class LauncherSettings
     /// <summary>Global hotkey that brings up the launcher, e.g. "Alt+Space".</summary>
     public string Hotkey { get; set; } = HotkeyGesture.Default.ToString();
 
+    /// <summary>
+    /// The language of Ruedi's own texts: the Windows display language (the default, also for a settings file from
+    /// before the setting existed) or one Ruedi ships. Applied when Ruedi starts (<see cref="AppLanguages.Tag"/>).
+    /// </summary>
+    public AppLanguage Language { get; set; } = AppLanguage.System;
+
     /// <summary>Color theme of Ruedi's windows.</summary>
     public AppTheme Theme { get; set; } = AppTheme.System;
 
@@ -67,6 +73,7 @@ public sealed class LauncherSettings
         Favorites ??= [];
         Hidden ??= [];
         Features ??= [];
+        Language = Enum.IsDefined(Language) ? Language : defaults.Language;
         Theme = Enum.IsDefined(Theme) ? Theme : defaults.Theme;
         Backdrop = Enum.IsDefined(Backdrop) ? Backdrop : defaults.Backdrop;
         ResultSize = Enum.IsDefined(ResultSize) ? ResultSize : defaults.ResultSize;
@@ -124,6 +131,33 @@ public sealed class LauncherSettings
 
     public HotkeyGesture GetHotkey() =>
         HotkeyGesture.TryParse(Hotkey, out var gesture) && gesture.IsValidGlobalHotkey ? gesture : HotkeyGesture.Default;
+}
+
+/// <summary>The language of Ruedi's own texts (<see cref="LauncherSettings.Language"/>).</summary>
+public enum AppLanguage
+{
+    /// <summary>The Windows display language, falling back to English when Ruedi doesn't ship it.</summary>
+    System,
+    English,
+    German,
+    SwissGerman,
+}
+
+/// <summary>The language tags behind <see cref="AppLanguage"/>, as Ruedi's string tables are named.</summary>
+public static class AppLanguages
+{
+    /// <summary>
+    /// The language tag Ruedi's texts are shown in for <paramref name="language"/>: "en-US", "de", "de-CH"; empty for
+    /// <see cref="AppLanguage.System"/> (and anything unknown), which leaves the choice to Windows.
+    /// </summary>
+    public static string Tag(AppLanguage language) => language switch
+    {
+        AppLanguage.English => "en-US",
+        AppLanguage.German => "de",
+        AppLanguage.SwissGerman => "de-CH",
+        AppLanguage.System => string.Empty,
+        _ => string.Empty,
+    };
 }
 
 public enum AppTheme

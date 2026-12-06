@@ -26,6 +26,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _providers = providers;
         settings.HiddenChanged += OnHiddenChanged;
         Features = providers.Select(p => new FeatureSettingsViewModel(p, settings.Feature(p.Id))).ToList();
+        LanguageIndex = (int)settings.Language;
         ThemeIndex = (int)settings.Theme;
         BackdropIndex = (int)settings.Backdrop;
         ResultSizeIndex = (int)settings.ResultSize;
@@ -242,6 +243,24 @@ public sealed partial class SettingsViewModel : ObservableObject
             _applyingStartup = false;
         }
     }
+
+    // ----- Language -----
+
+    /// <summary>0 = Windows language, 1 = English, 2 = German, 3 = Swiss German (matches <see cref="AppLanguage"/>).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLanguageRestartNeeded))]
+    public partial int LanguageIndex { get; set; }
+
+    partial void OnLanguageIndexChanged(int value)
+    {
+        if (value is >= 0 and <= 3)
+        {
+            _settings.SetLanguage((AppLanguage)value);
+        }
+    }
+
+    /// <summary>The chosen language differs from the one Ruedi started with: it shows after a restart.</summary>
+    public bool IsLanguageRestartNeeded => _settings.Language != _settings.AppliedLanguage;
 
     // ----- Appearance -----
 
