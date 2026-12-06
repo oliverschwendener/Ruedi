@@ -3,22 +3,15 @@
 A keyboard-first app launcher for Windows 11, built with WinUI 3 (Windows App SDK 2.6) and .NET 10. It is the spiritual
 successor of [ueli](https://github.com/oliverschwendener/ueli).
 
-> **A personal project.** I build Ruedi for my own use, and it does what I need. I'm not developing it for others and
-> make no promises about features, fixes, support or releases. You can open issues and pull requests, but I may not
-> respond to them or merge them.
->
-> **100% vibe coded.** Every line of Ruedi was written by AI. I don't understand a single line of the code, and I have no
-> intention of doing so. So don't ask me how something works.
->
-> It's open source so you can copy it and change it to fit your own needs. See [License](#license).
+![Ruedi open over the desktop with an empty search box, listing installed apps in its Apps section](docs/example.png)
+
+**A personal project.** I build Ruedi for my own use, and it does what I need. I'm not developing it for others and make no promises about features, fixes, support or releases. You can open issues and pull requests, but I may not respond to them or merge them.
+
+**100% vibe coded.** Every line of Ruedi was written by AI. I don't understand a single line of the code, and I have no intention of doing so. So don't ask me how something works. It's open source so you can copy it and change it to fit your own needs. See [License](#license).
 
 ## Installation
 
-Get Ruedi from the Microsoft Store:
-
-[Ruedi in the Microsoft Store](https://apps.microsoft.com/detail/9n69qpbr8zkj)
-
-Or install it from the command line with [winget](https://learn.microsoft.com/windows/package-manager/winget/), which
+Get Ruedi from the [Microsoft Store](https://apps.microsoft.com/detail/9n69qpbr8zkj), or install it from the command line with [winget](https://learn.microsoft.com/windows/package-manager/winget/), which
 gets it from the Store as well:
 
 ```powershell
@@ -28,8 +21,6 @@ winget install --id 9N69QPBR8ZKJ --source msstore
 Either way, the Store keeps it up to date. To build and run it from source instead, see [Run](#run).
 
 ## Features
-
-![Ruedi open over the desktop with an empty search box, listing installed apps in its Apps section](docs/example.png)
 
 - Runs in the background with a tray icon, light or dark to match the taskbar. Press **Alt+Space** to open it.
 - Start typing right away. Results filter on each keystroke.
