@@ -22,6 +22,7 @@
   <data name="Launcher_ActionSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aktionen durchsuchen</value></data>
   <data name="Launcher_NoActions.Text" xml:space="preserve"><value>Keine passenden Aktionen</value></data>
   <data name="Section_Favorites" xml:space="preserve"><value>Favoriten</value></data>
+  <data name="Section_All" xml:space="preserve"><value>Ergebnisse</value></data>
   <data name="Action_AddToFavorites" xml:space="preserve"><value>Zu Favoriten hinzufügen</value></data>
   <data name="Action_RemoveFromFavorites" xml:space="preserve"><value>Aus Favoriten entfernen</value></data>
   <data name="Commands_Source" xml:space="preserve"><value>Ruedi</value></data>
@@ -174,6 +175,11 @@
   <data name="Settings_LayoutCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Bei leerer Suche</value></data>
   <data name="Settings_LayoutExpanded.Content" xml:space="preserve"><value>Alle Ergebnisse anzeigen</value></data>
   <data name="Settings_LayoutCollapsed.Content" xml:space="preserve"><value>Nur die Suchleiste anzeigen</value></data>
+  <data name="Settings_GroupingCard.Header" xml:space="preserve"><value>Suchergebnisse gruppieren</value></data>
+  <data name="Settings_GroupingCard.Description" xml:space="preserve"><value>Einen Abschnitt pro Suchquelle anzeigen oder alle Ergebnisse in einer Liste, der beste Treffer zuerst. Favoriten stehen immer am Anfang.</value></data>
+  <data name="Settings_GroupingCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Suchergebnisse gruppieren</value></data>
+  <data name="Settings_GroupingBySource.Content" xml:space="preserve"><value>Nach Suchquelle</value></data>
+  <data name="Settings_GroupingFlat.Content" xml:space="preserve"><value>Eine Liste</value></data>
   <data name="Settings_ResultSizeCard.Header" xml:space="preserve"><value>Größe der Suchergebnisse</value></data>
   <data name="Settings_ResultSizeCard.Description" xml:space="preserve"><value>Wie groß die Zeilen und Symbole in der Ergebnisliste sind</value></data>
   <data name="Settings_ResultSizeCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Größe der Suchergebnisse</value></data>

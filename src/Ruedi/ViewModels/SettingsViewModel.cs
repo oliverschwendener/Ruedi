@@ -31,6 +31,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         BackdropIndex = (int)settings.Backdrop;
         ResultSizeIndex = (int)settings.ResultSize;
         LayoutIndex = (int)settings.Layout;
+        GroupingIndex = (int)settings.Grouping;
         HighlightMatches = settings.HighlightMatches;
         FuzzyMatchingIndex = (int)settings.FuzzyMatching;
         StartupDescription = Loc.Get("Startup_Description");
@@ -327,6 +328,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (value is >= 0 and <= 1)
         {
             _settings.SetLayout((LauncherLayout)value);
+        }
+    }
+
+    /// <summary>0 = by search source, 1 = one list (matches <see cref="ResultGrouping"/>).</summary>
+    [ObservableProperty]
+    public partial int GroupingIndex { get; set; }
+
+    partial void OnGroupingIndexChanged(int value)
+    {
+        if (value is >= 0 and <= 1)
+        {
+            _settings.SetGrouping((ResultGrouping)value);
         }
     }
 

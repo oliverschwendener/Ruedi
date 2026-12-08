@@ -33,6 +33,12 @@ public sealed class LauncherSettings
     public LauncherLayout Layout { get; set; } = LauncherLayout.Expanded;
 
     /// <summary>
+    /// How the results below the favorites are arranged in the main search: a section per search source (the default,
+    /// also for a settings file from before the setting existed) or one list ranked across all sources.
+    /// </summary>
+    public ResultGrouping Grouping { get; set; } = ResultGrouping.BySource;
+
+    /// <summary>
     /// Whether the result list highlights the letters that matched the query. On by default, also for a settings file
     /// from before the setting existed. The keyword a result was found by shows either way.
     /// </summary>
@@ -78,6 +84,7 @@ public sealed class LauncherSettings
         Backdrop = Enum.IsDefined(Backdrop) ? Backdrop : defaults.Backdrop;
         ResultSize = Enum.IsDefined(ResultSize) ? ResultSize : defaults.ResultSize;
         Layout = Enum.IsDefined(Layout) ? Layout : defaults.Layout;
+        Grouping = Enum.IsDefined(Grouping) ? Grouping : defaults.Grouping;
         FuzzyMatching = Enum.IsDefined(FuzzyMatching) ? FuzzyMatching : defaults.FuzzyMatching;
         return this;
     }

@@ -148,6 +148,19 @@ public sealed class ScopeTests : IDisposable
     }
 
     [Fact]
+    public void InsideAScope_ItsSourceKeepsItsSection_AlsoWithOneList()
+    {
+        using var aggregator = Create();
+        aggregator.Grouping = ResultGrouping.Flat;
+
+        aggregator.SetScope("web", News);
+        aggregator.Search("paint");
+
+        var section = Assert.Single(aggregator.Current.Sections);
+        Assert.Equal((SearchSectionKind.Source, "web"), (section.Kind, section.ProviderId));
+    }
+
+    [Fact]
     public void LeavingTheScope_ShowsTheMainSearchAgain_WithoutTheScopedResults()
     {
         using var aggregator = Create();

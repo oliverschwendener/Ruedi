@@ -18,6 +18,7 @@ Launcher_ActionSearch.PlaceholderText|Search actions|Aktionen durchsuchen
 Launcher_ActionSearch.$A|Search actions|Aktionen durchsuchen
 Launcher_NoActions.Text|No matching actions|Keine passenden Aktionen
 Section_Favorites|Favorites|Favoriten
+Section_All|Results|Ergebnisse
 Action_AddToFavorites|Add to favorites|Zu Favoriten hinzufügen
 Action_RemoveFromFavorites|Remove from favorites|Aus Favoriten entfernen
 Commands_Source|Ruedi|Ruedi
@@ -170,6 +171,11 @@ Settings_LayoutCard.Description|Show all results, or only the search bar until y
 Settings_LayoutCombo.$A|When the search is empty|Bei leerer Suche
 Settings_LayoutExpanded.Content|Show all results|Alle Ergebnisse anzeigen
 Settings_LayoutCollapsed.Content|Show only the search bar|Nur die Suchleiste anzeigen
+Settings_GroupingCard.Header|Group search results|Suchergebnisse gruppieren
+Settings_GroupingCard.Description|Show a section for each search source, or all results in one list, best match first. Favorites always come first.|Einen Abschnitt pro Suchquelle anzeigen oder alle Ergebnisse in einer Liste, der beste Treffer zuerst. Favoriten stehen immer am Anfang.
+Settings_GroupingCombo.$A|Group search results|Suchergebnisse gruppieren
+Settings_GroupingBySource.Content|By search source|Nach Suchquelle
+Settings_GroupingFlat.Content|One list|Eine Liste
 Settings_ResultSizeCard.Header|Search result size|Größe der Suchergebnisse
 Settings_ResultSizeCard.Description|How large the rows and icons in the result list are|Wie groß die Zeilen und Symbole in der Ergebnisliste sind
 Settings_ResultSizeCombo.$A|Search result size|Größe der Suchergebnisse

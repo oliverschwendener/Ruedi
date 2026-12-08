@@ -2,7 +2,8 @@ namespace Ruedi.Core.Search;
 
 /// <summary>
 /// What the result list shows for one query, as the <see cref="SearchAggregator"/> composed it: favorites first,
-/// then one section per source. <see cref="Results"/> is the same items flat, in display order.
+/// then one section per source (or one for all of them, <see cref="ResultGrouping.Flat"/>). <see cref="Results"/> is
+/// the same items flat, in display order.
 /// </summary>
 /// <param name="Query">The query these results are for.</param>
 /// <param name="Results">Every result in display order (all sections concatenated).</param>
@@ -24,8 +25,11 @@ public enum SearchSectionKind
 
     /// <summary>Everything else from one provider (<see cref="SearchSection.ProviderId"/>).</summary>
     Source,
+
+    /// <summary>Everything else from every provider, in one list (<see cref="ResultGrouping.Flat"/>).</summary>
+    All,
 }
 
 /// <summary>One section of a <see cref="SearchSnapshot"/>.</summary>
-/// <param name="ProviderId">The provider of a <see cref="SearchSectionKind.Source"/> section; null for favorites.</param>
+/// <param name="ProviderId">The provider of a <see cref="SearchSectionKind.Source"/> section; null for the others.</param>
 public sealed record SearchSection(SearchSectionKind Kind, string? ProviderId, IReadOnlyList<SearchResult> Results);

@@ -1,6 +1,7 @@
 using Ruedi.Core.Actions;
 using Ruedi.Core.Hotkeys;
 using Ruedi.Core.Input;
+using Ruedi.Core.Search;
 using Ruedi.Core.Settings;
 
 namespace Ruedi.Tests;
@@ -60,6 +61,35 @@ public sealed class LauncherLayoutTests : IDisposable
         var path = Path.Combine(_folder, "settings.json");
         File.WriteAllText(path, """{ "layout": 7 }""");
         Assert.Equal(LauncherLayout.Expanded, new SettingsStore(path).Load().Layout);
+    }
+
+    // ----- Group search results (ResultGrouping) -----
+
+    [Fact]
+    public void Grouping_IsBySource_ForASettingsFileFromBeforeItExisted()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "settings.json");
+        File.WriteAllText(path, """{ "hotkey": "Alt+Space" }""");
+        Assert.Equal(ResultGrouping.BySource, new SettingsStore(path).Load().Grouping);
+    }
+
+    [Fact]
+    public void Grouping_Flat_SurvivesSavingAndLoading()
+    {
+        var store = new SettingsStore(Path.Combine(_folder, "settings.json"));
+        Assert.True(store.TrySave(new LauncherSettings { Grouping = ResultGrouping.Flat }));
+        Assert.Equal(ResultGrouping.Flat, store.Load().Grouping);
+        Assert.Contains("\"grouping\": \"Flat\"", File.ReadAllText(store.FilePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Grouping_AnUnknownNumber_IsBySource()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "settings.json");
+        File.WriteAllText(path, """{ "grouping": 7 }""");
+        Assert.Equal(ResultGrouping.BySource, new SettingsStore(path).Load().Grouping);
     }
 
     // ----- When it collapses -----

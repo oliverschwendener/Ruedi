@@ -188,6 +188,94 @@ public sealed class SearchAggregatorTests : IDisposable
         Assert.Equal(SearchSectionKind.Favorites, aggregator.Current.Sections[0].Kind);
     }
 
+    // ----- One list (ResultGrouping.Flat) -----
+
+    [Fact]
+    public void Flat_WithQuery_RanksEverySourceTogether_TiesInRegistrationOrder()
+    {
+        var apps = new FakeProvider("apps", "Microsoft Teams", "Teamviewer");
+        var bookmarks = new FakeProvider("bookmarks", "Teams", "Tech news");
+        using var aggregator = Create(providers: [apps, bookmarks]);
+        aggregator.Grouping = ResultGrouping.Flat;
+
+        aggregator.Search("team");
+
+        // Grouped, both apps would come before "Teams"; in one list, the prefix match "Teams" beats "Microsoft Teams".
+        Assert.Equal([(SearchSectionKind.All, null)], Sections(aggregator.Current));
+        Assert.Equal(["Teamviewer", "Teams", "Microsoft Teams"], Titles(aggregator.Current));
+    }
+
+    [Fact]
+    public void Flat_FavoritesKeepTheirOwnSection_AtTheTop()
+    {
+        var apps = new FakeProvider("apps", "GitHub Desktop", "Git Bash");
+        var bookmarks = new FakeProvider("bookmarks", "GitHub", "Gitea");
+        _favorites.Add(apps.Result("Git Bash").Id);
+        using var aggregator = Create(providers: [apps, bookmarks]);
+        aggregator.Grouping = ResultGrouping.Flat;
+
+        aggregator.Search("git");
+
+        Assert.Equal([(SearchSectionKind.Favorites, null), (SearchSectionKind.All, null)], Sections(aggregator.Current));
+        Assert.Equal(["Git Bash", "GitHub Desktop", "GitHub", "Gitea"], Titles(aggregator.Current));
+    }
+
+    [Fact]
+    public void Flat_WithoutQuery_ListsTheSourcesOneAfterTheOther_EachInItsOwnOrder()
+    {
+        var apps = new FakeProvider("apps", "Zoom", "Calculator");
+        var bookmarks = new FakeProvider("bookmarks", "Azure Portal", "GitHub");
+        using var aggregator = Create(providers: [apps, bookmarks]);
+        aggregator.Grouping = ResultGrouping.Flat;
+
+        aggregator.Search("");
+
+        Assert.Equal([(SearchSectionKind.All, null)], Sections(aggregator.Current));
+        Assert.Equal(["Zoom", "Calculator", "Azure Portal", "GitHub"], Titles(aggregator.Current));
+    }
+
+    [Fact]
+    public void Flat_FallbacksComeAfterEveryMatch()
+    {
+        var web = new FakeProvider("web");
+        web.Answer = _ => Task.FromResult<IReadOnlyList<SearchResult>>([web.Result("Search the web") with { IsFallback = true }]);
+        var apps = new FakeProvider("apps", "Paint");
+        using var aggregator = Create(providers: [web, apps]);
+        aggregator.Grouping = ResultGrouping.Flat;
+
+        aggregator.Search("paint");
+
+        Assert.Equal(["Paint", "Search the web"], Titles(aggregator.Current));
+    }
+
+    [Fact]
+    public void Flat_NoResults_NoSection()
+    {
+        var apps = new FakeProvider("apps", "Paint");
+        using var aggregator = Create(providers: apps);
+        aggregator.Grouping = ResultGrouping.Flat;
+
+        aggregator.Search("zzz");
+
+        Assert.Empty(aggregator.Current.Sections);
+    }
+
+    [Fact]
+    public void ChangingTheGrouping_AppliesOnRecompose_WithoutQueryingAgain()
+    {
+        var apps = new FakeProvider("apps", "Calculator");
+        var bookmarks = new FakeProvider("bookmarks", "Calendar");
+        using var aggregator = Create(providers: [apps, bookmarks]);
+        aggregator.Search("cal");
+        Assert.Equal([(SearchSectionKind.Source, "apps"), (SearchSectionKind.Source, "bookmarks")], Sections(aggregator.Current));
+
+        aggregator.Grouping = ResultGrouping.Flat;
+        aggregator.Recompose();
+
+        Assert.Single(apps.Queries);
+        Assert.Equal([(SearchSectionKind.All, null)], Sections(aggregator.Current));
+    }
+
     // ----- Async behavior -----
 
     [Fact]

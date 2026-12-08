@@ -51,14 +51,22 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
             settings.IsFavorite,
             onError: static (provider, ex) => System.Diagnostics.Debug.WriteLine($"Provider {provider.Id} failed: {ex}"),
             isEnabled: id => settings.Feature(id).IsEnabled,
-            isHidden: settings.IsHidden);
+            isHidden: settings.IsHidden)
+        {
+            Grouping = settings.Grouping,
+        };
         _aggregator.Updated += (_, snapshot) => Show(snapshot);
 
         // Shown again on the settings page (the launcher stays open behind it): back in the list right away.
         settings.HiddenChanged += (_, _) => _aggregator.Recompose();
 
-        // Highlighting turned on or off: the open launcher's rows follow (it stays open behind the settings window).
-        settings.AppearanceChanged += (_, _) => _aggregator.Recompose();
+        // Highlighting turned on or off, or the results grouped differently: the open launcher's list follows (it
+        // stays open behind the settings window).
+        settings.AppearanceChanged += (_, _) =>
+        {
+            _aggregator.Grouping = settings.Grouping;
+            _aggregator.Recompose();
+        };
 
         // The layout changed: the open launcher collapses or expands right away.
         settings.AppearanceChanged += (_, _) => UpdateCollapsed();
@@ -592,10 +600,14 @@ public sealed partial class LauncherViewModel : ObservableObject, IDisposable
         _ = LoadIconsAsync();
     }
 
-    /// <summary>"Favorites" for the favorites section; otherwise the source's name.</summary>
-    private string SectionTitle(SearchSection section) =>
-        section.Kind == SearchSectionKind.Favorites ? Loc.Get("Section_Favorites")
-        : _providers.First(p => p.Id == section.ProviderId).DisplayName;
+    /// <summary>"Favorites" for the favorites section, "Results" for the one list of all sources; otherwise the source's name.</summary>
+    private string SectionTitle(SearchSection section) => section.Kind switch
+    {
+        SearchSectionKind.Favorites => Loc.Get("Section_Favorites"),
+        SearchSectionKind.All => Loc.Get("Section_All"),
+        SearchSectionKind.Source => _providers.First(p => p.Id == section.ProviderId).DisplayName,
+        _ => throw new ArgumentOutOfRangeException(nameof(section)),
+    };
 
     /// <summary>
     /// Marks or unmarks <paramref name="item"/> as favorite. The list re-sorts (favorites first) and the

@@ -239,6 +239,21 @@ internal sealed class SettingsService
         AppearanceChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    public ResultGrouping Grouping => _settings.Grouping;
+
+    /// <summary>Groups the results by search source or lists them in one list; the open launcher follows right away.</summary>
+    public void SetGrouping(ResultGrouping grouping)
+    {
+        if (_settings.Grouping == grouping)
+        {
+            return;
+        }
+
+        _settings.Grouping = grouping;
+        _store.TrySave(_settings);
+        AppearanceChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public bool HighlightMatches => _settings.HighlightMatches;
 
     /// <summary>Turns highlighting the matching letters on or off; the open launcher follows right away.</summary>

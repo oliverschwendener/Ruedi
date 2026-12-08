@@ -4,7 +4,8 @@ namespace Ruedi.Core.Search;
 /// Runs a query against every provider and composes what the result list shows (<see cref="SearchSnapshot"/>):
 /// providers are queried in parallel, each after its own <see cref="ISearchProvider.QueryDelay"/> (debounce), and a
 /// newer query cancels the older one. Results are ranked across sources with <see cref="SearchRanking"/>: favorites
-/// first, then one section per source, the section with the best match first.
+/// first, then one section per source, the section with the best match first, or (<see cref="Grouping"/>) one list
+/// of all of them, best match first.
 /// </summary>
 /// <remarks>
 /// Single-threaded: call it on the UI thread; awaits resume there. When every provider answers synchronously (an
@@ -58,6 +59,12 @@ public sealed class SearchAggregator : IDisposable
             provider.ResultsChanged += OnProviderResultsChanged;
         }
     }
+
+    /// <summary>
+    /// How the main search arranges what isn't a favorite: a section per source (the default) or one list. A scope
+    /// asks one source, so it always shows that source's section. After it changes, call <see cref="Recompose"/>.
+    /// </summary>
+    public ResultGrouping Grouping { get; set; } = ResultGrouping.BySource;
 
     /// <summary>The query of the latest <see cref="Search"/>.</summary>
     public string Query { get; private set; } = string.Empty;
@@ -194,7 +201,8 @@ public sealed class SearchAggregator : IDisposable
 
     private void Publish()
     {
-        Current = Compose(Query, _providers, _answers, _pending, _isFavorite, _isHidden);
+        var grouping = ScopeId is null ? Grouping : ResultGrouping.BySource;
+        Current = Compose(Query, _providers, _answers, _pending, _isFavorite, _isHidden, grouping);
         Updated?.Invoke(this, Current);
     }
 
@@ -208,7 +216,8 @@ public sealed class SearchAggregator : IDisposable
         IReadOnlyDictionary<string, IReadOnlyList<SearchResult>> answers,
         IReadOnlySet<string> pending,
         Func<string, bool> isFavorite,
-        Func<string, bool>? isHidden = null)
+        Func<string, bool>? isHidden = null,
+        ResultGrouping grouping = ResultGrouping.BySource)
     {
         isHidden ??= static _ => false;
         var hasQuery = !string.IsNullOrWhiteSpace(query);
@@ -265,6 +274,30 @@ public sealed class SearchAggregator : IDisposable
                 .Select(static f => f.Result)
                 .ToList();
             sections.Add(new SearchSection(SearchSectionKind.Favorites, null, orderedFavorites));
+        }
+
+        if (grouping == ResultGrouping.Flat)
+        {
+            // One list, ranked like the sections are: best match first, then the sources' registration order, then
+            // each source's own order. Without a query, that's every source's list after the other. Fallbacks last.
+            var all = sources
+                .SelectMany(static s => s.Results.Select((r, i) => (r.Result, r.Score, s.Order, Index: i)))
+                .OrderBy(static r => r.Result.IsFallback)
+                .ThenByDescending(r => hasQuery ? r.Score : 0)
+                .ThenBy(static r => r.Order)
+                .ThenBy(static r => r.Index)
+                .Select(static r => r.Result)
+                .ToList();
+            if (all.Count > 0)
+            {
+                sections.Add(new SearchSection(SearchSectionKind.All, null, all));
+            }
+
+            return new SearchSnapshot(
+                query,
+                sections.SelectMany(static s => s.Results).ToList(),
+                sections,
+                IsComplete: pending.Count == 0);
         }
 
         // Without a query, sources keep their registration order; with one, the best match leads. A section of

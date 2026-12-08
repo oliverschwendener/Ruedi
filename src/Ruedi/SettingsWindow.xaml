@@ -354,6 +354,23 @@
                         </controls:SettingsCard>
 
                         <controls:SettingsCard
+                            x:Uid="Settings_GroupingCard"
+                            Description="Show a section for each search source, or all results in one list, best match first. Favorites always come first."
+                            Header="Group search results">
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xF168;" />
+                            </controls:SettingsCard.HeaderIcon>
+                            <ComboBox
+                                x:Uid="Settings_GroupingCombo"
+                                AutomationProperties.AutomationId="GroupingComboBox"
+                                AutomationProperties.Name="Group search results"
+                                SelectedIndex="{x:Bind ViewModel.GroupingIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Settings_GroupingBySource" AutomationProperties.AutomationId="Grouping_BySource" Content="By search source" />
+                                <ComboBoxItem x:Uid="Settings_GroupingFlat" AutomationProperties.AutomationId="Grouping_Flat" Content="One list" />
+                            </ComboBox>
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard
                             x:Uid="Settings_ResultSizeCard"
                             Description="How large the rows and icons in the result list are"
                             Header="Search result size">

@@ -22,6 +22,7 @@
   <data name="Launcher_ActionSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search actions</value></data>
   <data name="Launcher_NoActions.Text" xml:space="preserve"><value>No matching actions</value></data>
   <data name="Section_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Section_All" xml:space="preserve"><value>Results</value></data>
   <data name="Action_AddToFavorites" xml:space="preserve"><value>Add to favorites</value></data>
   <data name="Action_RemoveFromFavorites" xml:space="preserve"><value>Remove from favorites</value></data>
   <data name="Commands_Source" xml:space="preserve"><value>Ruedi</value></data>
@@ -174,6 +175,11 @@
   <data name="Settings_LayoutCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>When the search is empty</value></data>
   <data name="Settings_LayoutExpanded.Content" xml:space="preserve"><value>Show all results</value></data>
   <data name="Settings_LayoutCollapsed.Content" xml:space="preserve"><value>Show only the search bar</value></data>
+  <data name="Settings_GroupingCard.Header" xml:space="preserve"><value>Group search results</value></data>
+  <data name="Settings_GroupingCard.Description" xml:space="preserve"><value>Show a section for each search source, or all results in one list, best match first. Favorites always come first.</value></data>
+  <data name="Settings_GroupingCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Group search results</value></data>
+  <data name="Settings_GroupingBySource.Content" xml:space="preserve"><value>By search source</value></data>
+  <data name="Settings_GroupingFlat.Content" xml:space="preserve"><value>One list</value></data>
   <data name="Settings_ResultSizeCard.Header" xml:space="preserve"><value>Search result size</value></data>
   <data name="Settings_ResultSizeCard.Description" xml:space="preserve"><value>How large the rows and icons in the result list are</value></data>
   <data name="Settings_ResultSizeCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search result size</value></data>
