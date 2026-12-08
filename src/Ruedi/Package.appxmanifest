@@ -11,7 +11,7 @@
   <Identity
     Name="1915OliverSchwendener.Ruedi"
     Publisher="CN=AD6BF16D-50E3-4FD4-B769-78A606AFF75E"
-    Version="1.0.0.0" />
+    Version="1.1.0.0" />
 
   <Properties>
     <DisplayName>Ruedi</DisplayName>
